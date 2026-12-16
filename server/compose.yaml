@@ -1,0 +1,35 @@
+services:
+  sync:
+    image: python:3.13-slim
+    restart: unless-stopped
+    command: ["python", "-B", "/app/server.py"]
+    environment:
+      BIND: 0.0.0.0
+      DB: /data/aegis.sqlite
+      AEGIS_INVITE: ${AEGIS_INVITE:?Set a private invitation code}
+    volumes:
+      - ./server.py:/app/server.py:ro
+      - vault:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 100
+    mem_limit: 512m
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [sync]
+    environment:
+      SYNC_HOST: ${SYNC_HOST:?Set your DNS hostname}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+volumes:
+  vault:
+  certificates:
+  config:

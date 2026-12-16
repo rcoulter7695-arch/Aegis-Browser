@@ -1,0 +1,81 @@
+# Android RC7
+
+QuickTest and ShelfTest passed on the JVM. The APK signature was verified and matched RC2. Native testing remains pending.
+
+# Desktop RC7
+
+Run gmail_test.py with the desktop modules on PYTHONPATH. The synthetic CSV test creates an iframe and draws sample text, then checks canvas readback before, during and after preview. RC6 returned SecurityError in preview. RC7 passed including same-document history changes, alternate origins and tab isolation. No mailbox or actual attachment was accessed. Linux self-test and regression checks for VendorSuite, popup handling, Shield, downloads, compact layout, Quick access and cookies passed. Native Windows UI testing remains pending.
+
+# Desktop RC6
+
+Run quick_test.py with desktop on PYTHONPATH in a temporary profile. Linux offscreen checks covered the 21st shortcut, menu overflow, toolbar population, current tab pinning, moving, renaming, removal and restoration with 35 original bookmarks preserved. The AppImage self-test, compact layout, bookmark manager and synthetic VendorSuite tests passed. Native Windows UI testing pending.
+
+# RC5 desktop tests
+
+Run vendor_test.py with the desktop modules on PYTHONPATH. This local synthetic viewer invokes the HTTPS navigation callback and uses setHtml with a VendorSuite base URL. It draws a rectangle, reads a pixel, draws sample text in an iframe and opens a generated document on click. RC4 returned SecurityError. RC5 passed the fixture and scope checks. No real account, order data or live PDF was accessed. The Linux self-test, popup, Shield, file download, compact layout and cookie tests passed. Native Windows and authenticated site testing remain pending.
+
+# Desktop RC4
+
+Run download_test.py with the desktop modules on PYTHONPATH in an isolated profile. Linux tests include a WebEngine data URL with a mocked file picker, simulated known and unknown lengths, concurrent transfers, pause, cancel, completion and torrent routing. Local torrent and folder recall tests passed. Native Windows testing remains pending.
+
+# RC3 desktop tests
+
+A 1280 × 650 Linux offscreen window with two tabs gained 108 logical pixels of page height, from 465 with bookmarks visible in RC2 to 573 with the default RC3 layout. OS title bars are excluded. Run compact_test.py against the desktop modules. Add, move, select, close, overflow, status notifications, bookmark toggling and the Shield panel passed. Windows visual testing is pending.
+
+# RC2 logo checks
+
+Linux offscreen checks verified the logo, accessible name, blocked count, filters-off state and panel click. Run shield_logo_test.py with the desktop modules on PYTHONPATH. AppImage self-test and Android signature continuity passed. Windows and Android visual checks remain pending. Performance numbers below are from RC1.
+
+# RC1 test report
+
+## Results
+
+Linux x86-64 used software rendering in an offscreen container. The packaged AppImage self-test passed. Additional passes covered navigation, tab search, Shield, address entry, private cookie restart, privacy settings, simulated-keyring autofill, local torrent transfers, recall and window startup. The final installer copied the AppImage byte-for-byte into a test home and created a custom XDG launcher. Uninstall tests mocked Trash and checked cancellation and unrelated launcher preservation. No real user profile was deleted.
+
+The Windows NSIS archive passed 7-Zip integrity testing. Extracted updater and desktop modules were compared with staged source. The Android APK passed apksigner verification and matched the 0.9.3 signer. Neither platform had native device UI testing.
+
+A disposable RSA-3072 key signed local fixtures. Desktop and Android JVM verification accepted valid metadata and rejected modified, expired and lower-build fixtures. Desktop also rejected malformed metadata and tampered package bytes. No production key or live GitHub feed was used.
+
+## Performance
+
+Five Linux runs measured time from Python entry in benchmark.py to the window show call. A separate Qt page using the same profile loaded 500 local paragraphs after a 750 ms settling interval. This avoids weakening top-level navigation restrictions. Peak memory was the parent process only.
+
+| Run | Window ms | Local page ms | Peak parent KiB |
+|---|---:|---:|---:|
+| 1 | 1180 | 70 | 339076 |
+| 2 | 851 | 41 | 338792 |
+| 3 | 803 | 67 | 338912 |
+| 4 | 811 | 36 | 338632 |
+| 5 | 858 | 37 | 339152 |
+| Median | 851 | 41 | 338912 |
+
+These figures exclude AppImage mounting, network time and renderer memory. They do not measure first paint or demonstrate a speed advantage over other browsers.
+
+## Repeat locally
+
+Use the virtual environment in BUILD.md, an isolated test user and a disposable profile. Tests can change settings. From the project root run
+
+~~~sh
+export PYTHONPATH="$PWD/desktop"
+export QT_QPA_PLATFORM=offscreen
+sh test-signing.sh
+python desktop/test.py
+for test in navigation features address uninstall private cookie password torrent recall startup
+do
+    python "${test}_test.py" || exit 1
+done
+for i in 1 2 3 4 5
+do
+    python benchmark.py
+done
+~~~
+
+## Stable release gates
+
+- [ ] Review engine and third-party security patches and resolve high-impact findings.
+- [ ] Verify clean build instructions and independently held signing keys.
+- [ ] Test new install, 0.9.3 upgrade, profile retention, defaults, uninstall and rollback on Windows and EndeavourOS.
+- [ ] Test Android upgrades, downloads, background recovery and private data removal on real devices.
+- [ ] Exercise signed updates end to end against a staging repository and check opt-out behavior.
+- [ ] Verify Claude, ChatGPT and YouTube sign-in with test accounts. Check site permissions and secure storage.
+- [ ] Compare cold startup, process-tree memory, CPU, crashes and battery use on target hardware.

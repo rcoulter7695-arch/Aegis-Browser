@@ -1,0 +1,65 @@
+# Keep the Android signing password off GitHub.
+.keypass
+# Exclude Java signing keystores, including preview.jks.
+*.jks
+# Exclude alternate Android signing keystores.
+*.keystore
+# Exclude certificate bundles containing private keys.
+*.p12
+# Exclude Windows signing certificates with private keys.
+*.pfx
+# Exclude private key files.
+*.key
+# Exclude local environment secrets.
+.env
+# Exclude machine-specific environment overrides.
+.env.*
+# Keep the example configuration available to contributors.
+!.env.example
+# Skip Python virtual environments.
+.venv/
+# Skip cached Python modules.
+__pycache__/
+# Skip compiled Python bytecode.
+*.pyc
+# Keep local SDK paths private.
+local.properties
+# Skip the local Android platform SDK.
+/android-35/
+# Skip the local Android build tools.
+/android-15/
+# Skip generated Java class directories.
+/classes[0-9]*/
+# Skip generated Android bytecode directories.
+/dex[0-9]*/
+# Skip compiled Java files.
+*.class
+# Skip generated Android resources.
+/icons.zip
+# Upload Android packages as release assets.
+*.apk
+# Skip Android signature sidecars.
+*.idsig
+# Upload Windows installers as release assets.
+*.exe
+# Skip staged Windows libraries.
+*.dll
+# Upload Linux bundles as release assets regardless of filename case.
+*.[Aa]pp[Ii]mage
+# Skip build logs.
+*.log
+# Skip machine-specific IDE settings.
+.idea/
+
+# Keep password exports and vaults out of Git
+*.csv
+*.CSV
+passwords-v1.bin*
+
+autofill-v1.bin*
+
+*.pem
+*.der
+*.jks
+*.p8
+*.pk8

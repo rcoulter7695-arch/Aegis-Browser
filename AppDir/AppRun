@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+base=$(dirname "$(readlink -f "$0")")/usr
+export QT_PLUGIN_PATH="$base/app/PyQt6/Qt6/plugins"
+export QTWEBENGINEPROCESS_PATH="$base/app/PyQt6/Qt6/libexec/QtWebEngineProcess"
+export QTWEBENGINE_RESOURCES_PATH="$base/app/PyQt6/Qt6/resources"
+export QTWEBENGINE_LOCALES_PATH="$base/app/PyQt6/Qt6/translations/qtwebengine_locales"
+exec "$base/bin/python3.12" -I -S -B "$base/app/launch.py" "$@"

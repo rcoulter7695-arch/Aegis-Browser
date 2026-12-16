@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Aegis
+Type=Application
+Exec=AppRun
+Icon=aegis
+Categories=Network;WebBrowser;
+Terminal=false

@@ -1,0 +1,37 @@
+# Android RC7
+
+Package version 26. Pin or unpin bookmarks from the save dialog or bookmark menu. Hold the star to open Quick access. APK signing certificate matches RC2. Android device tests pending.
+
+# Desktop RC7
+
+Gmail attachment compatibility for CSV previews. The preview tab can read canvas pixels while the Gmail projector URL is active. Cookies, network filters and sign-in rules are unchanged. Close and reopen the attachment after updating. Android unchanged.
+
+# Desktop RC6
+
+Custom Quick access shortcuts in the Bookmarks menu and bar. Includes search, reordering, adding the current page, local shortcut labels and restoring automatic recent bookmarks. Android unchanged.
+
+# Desktop RC5
+
+VendorSuite compatibility for generated order previews. Allows canvas readback in the VendorSuite page and preserves user-initiated blank and same-origin document popups. Cookies, network filtering and page zoom are unchanged. Android remains RC2.
+
+# Desktop RC4
+
+After Save As, regular web downloads show progress on the download arrow. Hover for details or click it to manage downloads. Ctrl+J also opens the panel. Torrent files and magnet links still open the window. Android is unchanged.
+
+# Desktop RC3
+
+The new default uses two rows with tabs above a compact navigation bar. The first RC3 launch hides the bookmark shelf. Ctrl+Shift+B restores it. The status bar appears for messages, full screen exit and sign-in checks. Page zoom is unchanged. Android remains on RC2.
+
+# 1.0.0-rc2
+
+The Shield control uses the Aegis logo alongside its blocked count. Click or tap the logo to manage protections. Android version code 25.
+
+# 1.0.0-rc1
+
+- Added signed release metadata verification and automatic download support with user-approved installation. No feed is configured in this candidate.
+- Added Linux --install, per-user launcher setup and matching icon cleanup.
+- Updated Windows Start and desktop shortcuts, removal of old Preview shortcuts and a preflight file check before upgrading.
+- Preserved the Android application ID and signing certificate. Raised the version code to 24.
+- Added local signing tools, negative tests, Linux benchmarks and release documentation.
+
+See HISTORY.md for earlier releases.

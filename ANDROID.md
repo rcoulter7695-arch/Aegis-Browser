@@ -1,0 +1,22 @@
+# Android 1.0.0 RC7
+
+Install over RC2. Tap the star to save a bookmark and select Show in Quick access. Hold the star or use Menu → Quick access. Use the bookmark row menu to pin or unpin. The most recently pinned link appears first. Pins are device-local. Android uses System WebView and does not include desktop torrents, desktop canvas rules or the desktop toolbar.
+
+## Historical notes
+
+See [0.7.3 release notes](RELEASE-0.7.3.md) for revised privacy settings and testing limitations.
+
+# Aegis 0.6.1 for Android
+Created by Randall Coulter • © 2026 Randall Coulter
+
+Install the APK as an update to 0.6.0. The user-visible app label is Aegis. The original application identifier remains org.aegis.preview for update compatibility.
+
+Open ☰ → Bookmarks. Existing and previously synced links without a folder appear in Mobile bookmarks. New HTML imports appear under Imported. Use the folder-plus button to create a folder. The three-dot menu on a bookmark offers Open, Edit bookmark, Move to folder, Copy link and Delete. Deleting a custom folder moves its contents to Other bookmarks. Search on the main screen covers all links. Inside a folder it searches that folder. The sort button offers ascending and descending titles or website order. The overflow menu includes All bookmarks, HTML import and Close. Tap the star on a web page to select a destination folder.
+
+Folder organization is device-local. The Bookmarks bar folder is a collection, not a change to desktop toolbar settings. Names and URLs still use the original sync format. Site icons come from a small in-memory cache of pages opened during this session. Other sites use a colored initial.
+
+This is an experimental build. Android device testing and an independent security audit are outstanding.
+
+Build with JDK 21, Android SDK 35 platform in android-35, build tools 35 in android-15, ZXing Core 3.5.3 as zxing.jar, zip and a signing keystore named preview.jks. Set PASS in your environment then run bash make.sh. The original signing key is private and is not included. A different key produces a separate development build that cannot update this APK in place.
+
+Android 0.6.4 shows Aegis in Recents with screenshot protection. Android can restore the current HTTPS address after task recreation. This does not preserve forms or login sessions. Desktop files remain at 0.7.3.

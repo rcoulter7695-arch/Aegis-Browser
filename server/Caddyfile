@@ -1,0 +1,6 @@
+{$SYNC_HOST} {
+    request_body {
+        max_size 4MB
+    }
+    reverse_proxy /v1/sync sync:8787
+}

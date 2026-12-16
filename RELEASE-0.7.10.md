@@ -1,0 +1,4 @@
+# Aegis 0.7.10 alpha • ChatGPT and Claude compatibility
+Enable Settings → ChatGPT and Claude compatibility, leave JavaScript enabled, save, and reload the site. This option defaults to off. The browser continues filtering other sites. The exception can allow some analytics and feature configuration requests. On desktop it also permits canvas readback on these pages and selected authentication and verification cookies. Android allows DOM storage while on the two services, including under Strict. Block all cookies takes precedence over the cookie exception. Android still uses the existing third-party cookie policy.
+
+Automated tests cover filter decisions and domain matching. Live pages could not be verified because the test network returned empty responses and certificate errors. No certificate checks were disabled. Native Windows and Android testing is pending. Windows setup is unsigned. Build scripts target ../v0710.

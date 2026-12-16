@@ -1,0 +1,2 @@
+# Aegis 0.7.7 alpha • Windows and Linux
+Aegis opens in full screen by default. Tabs and the address bar remain available. F11 toggles full screen for the current window. Use Settings → Open Aegis in to choose Full screen, Maximized or Windowed for future launches, then Save. Maximized leaves the system taskbar available. Android stays at version 0.7.6. The desktop build scripts target ../v077. The Windows installer is unsigned. Offscreen Linux tests covered all three startup modes, F11 and saved preferences. Native Windows testing is outstanding.

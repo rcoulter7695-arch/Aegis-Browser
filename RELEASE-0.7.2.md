@@ -1,0 +1,3 @@
+# Aegis 0.7.2 alpha
+Linux and Windows store cookie names, paths and domains in the viewer instead of retaining temporary WebEngine objects. This fixes a crash reproduced on Linux with a populated cookie list. Android now checks stored privacy choices, uses radio buttons and confirms clearing site data before recreating the activity. Opening settings does not require clearing site data.
+Linux testing covered repeated refresh, deletion and reopening with synthetic cookies. The Android opening crash was not independently reproduced. Android and Windows require device testing. Windows setup is unsigned. Build output goes in ../v072.
