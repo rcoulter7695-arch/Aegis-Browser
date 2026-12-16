@@ -2,15 +2,15 @@
 <h1 align="center">Aegis Browser</h1>
 <p align="center">Private sessions, a compact toolbar and protection you can adjust for each site.</p>
 
-<p align="center"><strong>Public preview · 1.0.0 RC7</strong></p>
+<p align="center"><strong>Public preview · 1.0.0 RC8</strong></p>
 <p align="center">
-<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc7/Aegis-1.0.0-rc7-Windows-x64.exe"><img src="docs/windows.svg" alt="Download Windows x64"></a>
-<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc7/Aegis-1.0.0-rc7-x86_64.AppImage"><img src="docs/linux.svg" alt="Download Linux x86-64"></a>
-<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc7/Aegis-1.0.0-rc7-Android.apk"><img src="docs/android.svg" alt="Download Android 9+"></a>
+<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc8/Aegis-1.0.0-rc8-Windows-x64.exe"><img src="docs/windows.svg" alt="Download Windows x64"></a>
+<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc8/Aegis-1.0.0-rc8-x86_64.AppImage"><img src="docs/linux.svg" alt="Download Linux x86-64"></a>
+<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc8/Aegis-1.0.0-rc8-Android.apk"><img src="docs/android.svg" alt="Download Android 9+"></a>
 </p>
 <p align="center"><a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases">All releases and checksums</a> · <a href="SECURITY.md">Security</a> · <a href="TESTING.md">Testing</a></p>
 
-**Testing builds.** Windows Setup is unsigned. Check the SHA-256 digest against the file on the same release page. RC8 is under evaluation. The buttons above point to the earlier RC7 release.
+**Testing builds.** Windows Setup is unsigned. Check the SHA-256 digest against the file on the same release page. RC8 is available for public testing.
 
 ![Aegis desktop showing a local sample travel journal](docs/browser.png)
 
