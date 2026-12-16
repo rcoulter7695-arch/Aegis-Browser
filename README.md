@@ -14,6 +14,46 @@
 
 ![Aegis desktop showing a local sample travel journal](docs/browser.png)
 
+
+## Advanced Privacy and Built-In Features
+
+### Built-In Ad Blocking and YouTube Protection
+
+- Integrated advertisement and tracker blocking.
+- Designed to block or skip many YouTube video advertisements.
+- No third-party ad-blocking extensions required.
+- Cleaner browsing with fewer unwanted advertisements.
+- YouTube ad-blocking effectiveness may vary as YouTube
+  updates its advertising systems.
+
+### Built-In BitTorrent Downloader
+
+- Download torrents directly through Aegis on desktop.
+- Supports magnet links and .torrent files.
+- Dedicated torrent transfer window.
+- No separate torrent application required.
+
+### Memory-Only Cookies and Website Storage
+
+- Standard Private mode is enabled by default on desktop.
+- Cookies and website storage are maintained in memory
+  rather than persistent browser storage.
+- Memory-only HTTP caching.
+- Temporary browsing sessions are discarded when the
+  browser is completely closed.
+- Third-party cookies are blocked by default.
+- Optional Remember Logins mode enables persistent
+  website storage when desired.
+
+Bookmarks, settings, saved passwords and downloaded files
+may remain on your device. Previously saved browser profiles
+are not automatically deleted.
+
+Memory-only browsing does not guarantee network anonymity
+or prevent operating-system swap from containing memory data.
+
+---
+
 ## What stays on your device?
 
 Private sessions keep browsing data temporary. Bookmarks, settings, saved passwords and downloaded files can remain on your device. Private browsing does not hide your IP address.
