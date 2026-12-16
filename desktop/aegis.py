@@ -125,6 +125,7 @@ class Guard(QWebEngineUrlRequestInterceptor):
         if not self.enabled or url.scheme() not in ('https','wss'):
             return False
         if source.scheme()=='https' and source.port(443)==443 and source.host() in self.exceptions:return False
+        if kind!='mainframe' and tracker(source.host(),url.host()):return True
         if self.youtube and url.host() in ('youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','www.youtube-nocookie.com','youtube-nocookie.com') and url.path().startswith(('/pagead/','/api/stats/ads/','/youtubei/v1/player/ad_break')):
             return True
         if self.ai and consent_resource(source,url):return False
@@ -193,6 +194,18 @@ class AddressBar(QLineEdit):
 
 from PyQt6.QtWebEngineCore import QWebEngineLoadingInfo
 from collections import deque
+
+TRACKERS='clarity.ms hotjar.com hotjar.io mouseflow.com fullstory.com doubleclick.net google-analytics.com adsrvr.org adroll.com criteo.net quantserve.com smartlook.com scorecardresearch.com'.split()
+def tracker(source,target):
+    if not source:return False
+    a,b='.'+source.rstrip('.'),'.'+target.rstrip('.')
+    return any(b.endswith('.'+d) and not a.endswith('.'+d) for d in TRACKERS)
+
+def workspace_document(url):
+    if url.scheme()!='https' or url.port(443)!=443 or url.userInfo():return False
+    path=url.path()
+    return ((url.host()=='docs.google.com' and path.startswith(('/spreadsheets/','/document/','/presentation/')))
+            or (url.host()=='drive.google.com' and path.startswith('/file/d/') and path.endswith('/view')))
 
 def gmail_preview(url):
     # Gmail opens the attachment projector with a same-document hash change.
@@ -721,7 +734,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         logo=QLabel()
         logo.setPixmap(self.windowIcon().pixmap(80,80))
         layout.addWidget(logo,0,Qt.AlignmentFlag.AlignCenter)
-        for text,size,color in [('Aegis Browser',26,'#ffffff'),('1.0.0 RC7',13,'#67e2c5'),
+        for text,size,color in [('Aegis Browser',26,'#ffffff'),('1.0.0 RC8',13,'#67e2c5'),
                                 ('Created by Randall Coulter',18,'#ffffff'),('© 2026 Randall Coulter',14,'#b8cdd5')]:
             line=QLabel(text)
             line.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -981,7 +994,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             form.addRow('',default)
             form.addRow('',QLabel('Choose Aegis for HTTP and HTTPS in Windows.'))
         import release_check
-        checks=QCheckBox('Automatically download verified browser updates')
+        checks=QCheckBox('Notify me of stable releases via GitHub' if len(release_check.CHANNEL)==1 else 'Automatically download verified browser updates')
         checks.setChecked(bool(release_check.CHANNEL) and self.prefs.value('autoRelease',True,type=bool))
         checks.setEnabled(bool(release_check.CHANNEL))
         checks.toggled.connect(lambda enabled:self.prefs.setValue('autoRelease',enabled))
@@ -1109,7 +1122,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         auth=getattr(page,'auth_popup',False)
         page.vendor_access=vendor_site(url) or (getattr(page,'vendor_child',False) and (blank_page(url) or vendor_blob(url)))
         v.settings().setAttribute(QWebEngineSettings.WebAttribute.ReadingFromCanvasEnabled,
-                                  bool(gmail_preview(url) or page.vendor_access or (self.guard.ai and (ai_site(url) or (auth and google_identity(url))))))
+                                  bool(workspace_document(url) or gmail_preview(url) or page.vendor_access or (self.guard.ai and (ai_site(url) or (auth and google_identity(url))))))
 
     def sign_report(self):
         v=self.view()

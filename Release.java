@@ -9,7 +9,7 @@ import java.util.Base64;
 import java.nio.charset.StandardCharsets;
 
 final class Release {
- static final int BUILD=26, SAVE=8301;
+ static final int BUILD=27, SAVE=8301;
  static byte[] read(InputStream in,int limit)throws Exception{
    try(InputStream source=in;ByteArrayOutputStream out=new ByteArrayOutputStream()){
      byte[] b=new byte[8192];int n;
@@ -26,6 +26,7 @@ final class Release {
      try {
        c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(25000);
        int status=c.getResponseCode();
+       if(status==404)throw new FileNotFoundException();
        if(status==200)return read(c.getInputStream(),limit);
        if(status<300||status>399)throw new IOException();
        address=new URL(c.getURL(),c.getHeaderField("Location")).toExternalForm();
@@ -60,6 +61,25 @@ final class Release {
        if(!fields[0].matches("[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+"))throw new IOException();
        String base="https://github.com/"+fields[0]+"/releases/";
        p.edit().putLong("checked",System.currentTimeMillis()).apply();
+       if(fields.length==1){
+         byte[] raw;
+         try{raw=fetch("https://api.github.com/repos/"+fields[0]+"/releases/latest",262144);}
+         catch(FileNotFoundException ex){if(manual)toast(a,"No stable release found.");return;}
+         org.json.JSONObject release=new org.json.JSONObject(new String(raw,StandardCharsets.UTF_8));
+         String tag=release.getString("tag_name");
+         if(release.getBoolean("draft")||release.getBoolean("prerelease")||
+             !tag.matches("v(0|[1-9][0-9]{0,4})([.](0|[1-9][0-9]{0,4})){2}"))throw new IOException();
+         if(tag.startsWith("v0.")){if(manual)toast(a,"No newer stable release.");return;}
+         a.runOnUiThread(()->{
+           if(a.isFinishing()||a.isDestroyed())return;
+           new AlertDialog.Builder(a).setTitle("Aegis "+tag+" available").setMessage("View this release on GitHub?")
+            .setNegativeButton("Later",null).setPositiveButton("View release",(d,i)->{
+             try{a.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(base+"tag/"+tag)));}
+             catch(ActivityNotFoundException e){toast(a,"Open GitHub Releases in your browser.");}
+            }).show();
+         });
+         return;
+       }
        String[] info=verify(fetch(base+"latest/download/aegis.feed",8192),fields[1],Math.max(BUILD,p.getInt("floor",BUILD)));
        int code=Integer.parseInt(info[1]);
        if(code<=BUILD){if(manual)toast(a,"No newer stable build.");return;}

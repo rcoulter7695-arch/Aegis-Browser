@@ -1,3 +1,15 @@
+# RC8 validation
+
+Linux offscreen AppImage self-test passed. The following 17 desktop suites passed against the staged runtime using isolated settings where supported.
+
+Gmail, VendorSuite, popup, features, download, compact, quick, cookie, private, password, navigation, address, torrent, recall, startup, shield logo and uninstall. Keyring tests used a simulation. Site fixtures do not establish live compatibility. rc8_test.py checked URL boundaries, tracker matching and mocked GitHub replies.
+
+Five offscreen benchmark.py launches measured a median 969 ms to window creation and 54 ms to load a local 500-paragraph document. Median parent peak RSS was 310,988 KiB, excluding child processes. These figures only describe the build host.
+
+Windows NSIS archive passed 7-Zip testing. Extracted browser script, update module and channel matched staging. APK signature verified with the RC7 certificate. JVM TrackerTest, QuickTest and ShelfTest passed. Disposable RSA fixtures passed desktop and Android verification including expiry, corruption and rollback. No production signing key was used for the feed.
+
+Before stable, test Windows install, upgrade and removal, Android device upgrade and resume, Linux graphical use, actual GitHub notifications, Gmail CSV, VendorSuite PDFs, OAuth, and large downloads. Benchmark real workloads and review engine patch levels, licensing and signing custody. No independent audit was performed.
+
 # Android RC7
 
 QuickTest and ShelfTest passed on the JVM. The APK signature was verified and matched RC2. Native testing remains pending.

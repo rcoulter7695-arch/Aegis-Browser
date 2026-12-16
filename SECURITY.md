@@ -1,3 +1,7 @@
+# RC8 notification mode
+
+A launch check can send your IP and the repository name to GitHub even in private mode. Turn off checks in Settings on desktop or About → Updates on Android. Only the optional signed channel uses the signature verification described below.
+
 # RC7 preview exception
 
 While an HTTPS mail.google.com page on port 443 under /mail/ shows projector=1 in the fragment query, the page and embedded frames can read canvas pixels. This can increase fingerprinting exposure in that tab. The URL determines the exception, not an inspection of the attachment. Leaving that preview restores the usual page policy.
