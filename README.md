@@ -22,6 +22,7 @@ Open **Releases** on this repository and expand **Assets** under the RC7 pre-rel
 - Save bookmarks and pin favorites to Quick access. On Android, hold the star to see your pins.
 - Pair devices on your local network. [Read the pairing guide](LOCAL-SYNC.md).
 - On desktop, track downloads from the toolbar and manage torrent transfers.
+- Download Magnet torrents or torrents right trough the browser no torrent client needed.
 
 Windows and Linux use Qt WebEngine. [Android](ANDROID.md) uses System WebView and has a separate mobile interface.
 
