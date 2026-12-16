@@ -1,69 +1,37 @@
-<p align="center"><img src="desktop/aegis.png" width="94" alt="Aegis"></p>
+<p align="center"><img src="desktop/aegis.png" width="84" alt="Aegis logo"></p>
 <h1 align="center">Aegis Browser</h1>
-<p align="center">Private browsing, local bookmarks and per-site protection<br>Created by Randall Coulter</p>
+<p align="center">Private sessions, a compact toolbar and protection you can adjust for each site.</p>
 
-![Aegis desktop toolbar with an active download](toolbar.png)
+<p align="center"><strong>Public preview · 1.0.0 RC7</strong></p>
+<p align="center">
+<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc7/Aegis-1.0.0-rc7-Windows-x64.exe"><img src="docs/windows.svg" alt="Download Windows x64"></a>
+<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc7/Aegis-1.0.0-rc7-x86_64.AppImage"><img src="docs/linux.svg" alt="Download Linux x86-64"></a>
+<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc7/Aegis-1.0.0-rc7-Android.apk"><img src="docs/android.svg" alt="Download Android 9+"></a>
+</p>
+<p align="center"><a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases">All releases and checksums</a> · <a href="SECURITY.md">Security</a> · <a href="TESTING.md">Testing</a></p>
 
-## Try Aegis 1.0.0 RC7
+**Testing builds.** Windows Setup is unsigned. Check the SHA-256 digest against the file on the same release page. RC8 is under evaluation. The buttons above point to the earlier RC7 release.
 
-Open **Releases** on this repository and expand **Assets** under the RC7 pre-release. Choose the file for your device.
+![Aegis desktop showing a local sample travel journal](docs/browser.png)
 
-| Platform | File |
-| --- | --- |
-| Windows x64 | Aegis-1.0.0-rc7-Windows-x64.exe |
-| Linux x86-64 | Aegis-1.0.0-rc7-x86_64.AppImage |
-| Android 9 or later | Aegis-1.0.0-rc7-Android.apk |
+## What stays on your device?
 
-**Testing release.** Windows Setup is unsigned. Automatic updates are inactive. See [test results](TESTING.md) and [security notes](SECURITY.md) before installing.
+Private sessions keep browsing data temporary. Bookmarks, settings, saved passwords and downloaded files can remain on your device. Private browsing does not hide your IP address.
 
-## What you can do
+## Make the toolbar yours
 
-- Search with DuckDuckGo, filter ads and trackers, and adjust site rules.
-- Save bookmarks and pin favorites to Quick access. On Android, hold the star to see your pins.
-- Pair devices on your local network. [Read the pairing guide](LOCAL-SYNC.md).
-- On desktop, track downloads from the toolbar and manage torrent transfers.
-- Download Magnet torrents or torrents right trough the browser no torrent client needed.
+Pin everyday bookmarks, rearrange shortcuts and keep the rest in the bookmark manager. Regular downloads show progress in the desktop toolbar. Torrent transfers open their own window.
 
-Windows and Linux use Qt WebEngine. [Android](ANDROID.md) uses System WebView and has a separate mobile interface.
+Aegis includes a built-in torrent client for magnet links and torrent files. No separate torrent application is required.
 
-## Install or update
+<img src="docs/quick.png" width="540" alt="Aegis desktop Quick access editor with example bookmarks">
 
-Get your platform file and checksum list from the repository's Releases page once published. Compare the SHA-256 digest with the matching line. A matching checksum detects corruption. Verify the publisher separately.
+## What's changing in RC8?
 
-### Linux x86-64
+- Get a notification when a stable version appears on GitHub. Turn off launch checks in desktop Settings or Android About → Updates.
+- Filter additional third-party tracking requests while retaining site controls.
+- Allow canvas reading on selected Google Docs, Sheets, Slides and Drive pages on desktop. Test results cover local examples.
 
-Close Aegis. From a terminal run
+[RC8 installation](INSTALL.md) · [Build from source](BUILD.md) · [Release signing](RELEASING.md) · [Contribute](CONTRIBUTING.md)
 
-~~~sh
-cd ~/Downloads
-sha256sum Aegis-1.0.0-rc7-x86_64.AppImage
-chmod +x Aegis-1.0.0-rc7-x86_64.AppImage
-./Aegis-1.0.0-rc7-x86_64.AppImage --install
-~/Applications/Aegis.AppImage
-~~~
-
-If FUSE is unavailable, put --appimage-extract-and-run before --install and use it again to launch. Installation replaces ~/Applications/Aegis.AppImage and writes the per-user aegis.desktop and icon. Run without --install for portable use. No root privileges required. Select the default browser separately under Settings. To remove, switch your OS default first and select Settings → Uninstall Aegis from the installed copy. This moves matching files to Trash and retains your profile.
-
-### Windows x64
-
-Close all Aegis windows. Check the file in PowerShell with Get-FileHash .\Aegis-1.0.0-rc7-Windows-x64.exe. Run Setup as your normal user. The old AegisPreview installation path remains for upgrades. Start menu and desktop shortcuts now say Aegis Browser. Choose Default apps in Windows to assign web links. Remove via Installed apps or Uninstall Aegis Browser. Profile data is separate. Back up before downgrading.
-
-### Android 9+
-
-Verify the APK before opening it. Use the system installer to approve the update over an existing compatible Aegis installation. If Android rejects the signature, stop and keep your current app. Do not uninstall to troubleshoot without a backup. Removing Aegis from system Settings can erase its private data. Keep Android System WebView updated.
-
-## Browser guide
-
-- Desktop defaults to DuckDuckGo. Ctrl+D saves a bookmark, Ctrl+Shift+O opens bookmarks, Ctrl+F searches the page and Ctrl+J opens downloads.
-- Select Downloads to manage desktop torrents and choose a destination. Torrent peers can see your network address. There is no built-in VPN.
-- Video offers Aegis Player and external mpv. The latter needs mpv and yt-dlp. Android supports external NewPipe. Ad filtering can miss ads and can affect sign-in.
-- Review Privacy and cookies before signing in. Private browsing cannot guarantee zero device traces. Bookmarks, saved passwords, downloaded files and preferences can persist. Android WebView has different storage behavior.
-- Treat password CSV exports as sensitive plaintext. See [local pairing](LOCAL-SYNC.md) for device sync. Never attach profile files to issues.
-
-## Project
-
-[Build instructions](BUILD.md) · [Release signing](RELEASING.md) · [Security](SECURITY.md) · [Tests](TESTING.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
-
-Older notes in HISTORY.md and LEGACY-BUILD.md describe previous versions. The original Aegis source is GPL-3.0. See LICENSE, COPYRIGHT.txt and platform notices for dependencies.
-
-© 2026 Randall Coulter
+Created by Randall Coulter · © 2026 Randall Coulter

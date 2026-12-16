@@ -8,7 +8,15 @@ from Cryptodome.Signature import pkcs1_15
 from PyQt6.QtCore import QObject, pyqtSignal, QStandardPaths
 from PyQt6.QtWidgets import QMessageBox
 CHANNEL=Path(__file__).with_name('channel.txt').read_text().split()
-BUILD=25
+BUILD=27
+import json, urllib.error
+def newer(data):
+    if len(data)>262144:raise ValueError()
+    item=json.loads(data)
+    tag=item['tag_name']
+    if item['draft'] or item['prerelease'] or not re.fullmatch(r'v(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){2}',tag):raise ValueError()
+    return tag if tuple(map(int,tag[1:].split('.'))) >= (1,0,0) else None
+
 NAMES=['x86_64.AppImage','Windows-x64.exe','Android.apk']
 
 def verify(raw,key,floor):
@@ -47,10 +55,20 @@ class Check(QObject):
     report=pyqtSignal(str,int)
     def run(self):
         try:
-            repo,key=CHANNEL
+            repo=CHANNEL[0]
             if not re.fullmatch(r'[\w-]+/[\w.-]+',repo): raise ValueError()
             origin='https://github.com/'+repo+'/releases/'
             client=urllib.request.build_opener(Secure(),urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=certifi.where())))
+            if len(CHANNEL)==1:
+                try:
+                    with client.open('https://api.github.com/repos/'+repo+'/releases/latest',timeout=15) as response:
+                        tag=newer(response.read(262145))
+                except urllib.error.HTTPError as e:
+                    if e.code!=404:raise
+                    tag=None
+                self.report.emit('Aegis '+tag+' is available. See GitHub Releases for downloads.' if tag else 'No newer stable release found.',-1 if tag else 0)
+                return
+            repo,key=CHANNEL
             with client.open(origin+'latest/download/aegis.feed',timeout=20) as r:
                 data=r.read(8193)
                 if len(data)>8192: raise ValueError()
@@ -78,6 +96,12 @@ def start(w,manual=False):
     t.floor=max(BUILD,p.value('releaseFloor',BUILD,type=int))
     t.folder=QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
     def done(msg,code):
+        if code==-1:
+            from PyQt6.QtGui import QDesktopServices
+            from PyQt6.QtCore import QUrl
+            if QMessageBox.question(w,'Browser updates',msg+' Open the release page?')==QMessageBox.StandardButton.Yes:
+                QDesktopServices.openUrl(QUrl('https://github.com/'+CHANNEL[0]+'/releases/latest'))
+            return
         if code:p.setValue('releaseFloor',code)
         if manual or code>BUILD: QMessageBox.information(w,'Browser updates',msg)
     t.report.connect(done)

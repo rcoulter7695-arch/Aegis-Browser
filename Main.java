@@ -182,8 +182,8 @@ public class Main extends Activity {
  void about(){
    new AlertDialog.Builder(this).setIcon(getApplicationInfo().icon)
      .setTitle("Aegis Browser")
-     .setMessage("Version 1.0.0-rc7\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAegis application source is licensed under GNU GPL v3.")
-     .setNegativeButton("Updates",(d,i)->{android.content.SharedPreferences p=getSharedPreferences("release",0);new AlertDialog.Builder(this).setTitle("Browser updates").setMultiChoiceItems(new String[]{"Automatic downloads on launch"},new boolean[]{p.getBoolean("auto",true)},(box,j,on)->p.edit().putBoolean("auto",on).apply()).setPositiveButton("Check now",(box,j)->Release.check(this,true)).setNegativeButton("Close",null).show();})
+     .setMessage("Version 1.0.0-rc8\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAegis application source is licensed under GNU GPL v3.")
+     .setNegativeButton("Updates",(d,i)->{android.content.SharedPreferences p=getSharedPreferences("release",0);new AlertDialog.Builder(this).setTitle("Browser updates").setMultiChoiceItems(new String[]{"Check GitHub for updates on launch"},new boolean[]{p.getBoolean("auto",true)},(box,j,on)->p.edit().putBoolean("auto",on).apply()).setPositiveButton("Check now",(box,j)->Release.check(this,true)).setNegativeButton("Close",null).show();})
      .setPositiveButton("Close",null)
      .setNeutralButton("Copyright and licenses",(d,i)->licenses()).show();
  }
@@ -766,8 +766,9 @@ public class Main extends Activity {
           hits.incrementAndGet();count.post(()->count.setText("  "+hits.get()+" blocked"));
           return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
        }
+       boolean extra=!req.isForMainFrame()&&Tracker.block(currentHost,h);
        while(!h.isEmpty()){
-         if(hosts.contains(h)){
+         if(hosts.contains(h)||extra){
            hits.incrementAndGet();count.post(()->count.setText("  "+hits.get()+" blocked"));
            return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
          }

@@ -1,3 +1,7 @@
+# 1.0.0 RC8 · Testing only
+
+Daily GitHub stable-release alerts, 13 additional third-party filter domains and desktop canvas access on selected Google document pages. Windows Setup is unsigned. Installation is manual. Read TESTING.md for limits.
+
 # Android RC7
 
 Package version 26. Pin or unpin bookmarks from the save dialog or bookmark menu. Hold the star to open Quick access. APK signing certificate matches RC2. Android device tests pending.
