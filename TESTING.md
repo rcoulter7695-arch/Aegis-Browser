@@ -1,3 +1,7 @@
+# RC9 local checks
+
+Run node video-test.cjs and python3 tab-test.py with a JDK. Run youtube_test.py with the desktop runtime and desktop on PYTHONPATH. These fixtures simulate player metadata, ad state and tab changes. They do not verify signed-in YouTube or physical Android or Windows devices.
+
 # RC8 validation
 
 Linux offscreen AppImage self-test passed. The following 17 desktop suites passed against the staged runtime using isolated settings where supported.

@@ -17,6 +17,8 @@ function sample(path,data) {
  assert.deepEqual(actual,{...player,adPlacements:[],playerAds:[],adSlots:[]});
  sample('/youtubei/v1/next',JSON.stringify({playerResponse:player}));
  assert.deepEqual((await (await fetch()).json()).playerResponse,actual);
+ sample('/youtubei/v1/next',JSON.stringify([{response:{playerResponse:player}}]));
+ assert.deepEqual((await (await fetch()).json())[0].response.playerResponse,actual);
  const account={loggedOut:false,visitorData:'session-test'};
  sample('/youtubei/v1/next',JSON.stringify({responseContext:account,playerResponses:[player]}));
  const next=await (await fetch()).json();

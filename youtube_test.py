@@ -1,0 +1,45 @@
+from aegis import *
+from PyQt6.QtTest import QTest
+from PyQt6.QtCore import QPoint
+import tempfile
+import aegis
+folder=tempfile.TemporaryDirectory()
+aegis.QSettings=lambda *a:QSettings(folder.name+'/prefs.ini',QSettings.Format.IniFormat)
+app=QApplication(['Aegis'])
+aegis.QSettings().setValue('startup',False)
+w=Window()
+w.resize(1000,700)
+w.show()
+v=w.new(False)
+base=Page.acceptNavigationRequest
+Page.acceptNavigationRequest=lambda p,u,k,m:True if p is v.page() and u.scheme()=='data' else base(p,u,k,m)
+def js(view,script):
+    out=[]
+    view.page().runJavaScript(script,out.append)
+    for i in range(100):
+        if out:return out[0]
+        QTest.qWait(10)
+    raise AssertionError('JavaScript timed out')
+# All documents are in-memory fixtures. No remote video requests.
+fixture="""<div id="movie_player" class="html5-video-player">
+<video id="clip"></video>
+<div class="ytp-skip-ad-button-container">
+<button hidden onclick="window.bad=true">Hidden</button>
+<button disabled onclick="window.bad=true">Disabled</button>
+<button onclick="window.skipped++">Skip</button></div></div>
+<ytd-companion-slot-renderer id="promo">Ad</ytd-companion-slot-renderer>
+<script>window.skipped=0;window.bad=false;clip.playbackRate=1.25;</script>"""
+for host,enabled in [('www.youtube.com',True),('m.youtube.com',True),('www.youtube.com.example.org',False)]:
+    v.setHtml(fixture,QUrl('https://'+host+'/watch?v=fixture'))
+    QTest.qWait(600)
+    assert js(v,'!!window.__aegisVideo062')==enabled,host
+    assert js(v,'skipped===0 && !clip.muted && clip.playbackRate===1.25')
+    assert js(v,'getComputedStyle(promo).display==="none"')==enabled
+    js(v,'movie_player.classList.add("ad-showing")')
+    QTest.qWait(400)
+    assert js(v,'!bad && window.skipped===%s && clip.muted===%s'%(int(enabled),str(enabled).lower())),host
+    js(v,'movie_player.classList.remove("ad-showing")')
+    QTest.qWait(350)
+    assert js(v,'!clip.muted && !clip.hasAttribute("data-aegis-ad") && clip.playbackRate===1.25')
+    print(host,'passed')
+w.close()

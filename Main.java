@@ -130,7 +130,7 @@ public class Main extends Activity {
    return "youtube.com".equals(h)||"www.youtube.com".equals(h)||"m.youtube.com".equals(h)||"music.youtube.com".equals(h)||"www.youtube-nocookie.com".equals(h)||"youtube-nocookie.com".equals(h);
  }
  void videoFilter(WebView w,String url){
-   if(block && youtube && url!=null && youtubeHost(Uri.parse(url).getHost()) && w.getSettings().getJavaScriptEnabled())
+   if(block && youtube && url!=null && !store.getBoolean("shieldOff:"+hostOf(url),false) && youtubeHost(Uri.parse(url).getHost()) && w.getSettings().getJavaScriptEnabled())
       w.evaluateJavascript(filterScript,null);
  }
  int privacyChoice(String key){
@@ -173,16 +173,16 @@ public class Main extends Activity {
    cookiePolicy();
    youtube=store.getBoolean("ytfilter",true);
    block=store.getBoolean("ads",true);
-   web.getSettings().setJavaScriptEnabled(store.getBoolean("js",true));
-   web.getSettings().setLoadsImagesAutomatically(store.getBoolean("images",true));
-   web.getSettings().setTextZoom(store.getInt("zoom",100));
+   for(WebView tab:tabs)configureTab(tab);
+
+
    count.setText(block?"  "+hits.get()+" blocked":"  Filters off");
  }
  byte[] pendingUpdate;
  void about(){
    new AlertDialog.Builder(this).setIcon(getApplicationInfo().icon)
      .setTitle("Aegis Browser")
-     .setMessage("Version 1.0.0-rc8\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAegis application source is licensed under GNU GPL v3.")
+     .setMessage("Version 1.0.0-rc9\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAegis application source is licensed under GNU GPL v3.")
      .setNegativeButton("Updates",(d,i)->{android.content.SharedPreferences p=getSharedPreferences("release",0);new AlertDialog.Builder(this).setTitle("Browser updates").setMultiChoiceItems(new String[]{"Check GitHub for updates on launch"},new boolean[]{p.getBoolean("auto",true)},(box,j,on)->p.edit().putBoolean("auto",on).apply()).setPositiveButton("Check now",(box,j)->Release.check(this,true)).setNegativeButton("Close",null).show();})
      .setPositiveButton("Close",null)
      .setNeutralButton("Copyright and licenses",(d,i)->licenses()).show();
@@ -441,6 +441,170 @@ public class Main extends Activity {
    super.onResume();
    timer.removeCallbacks(loginCheck);timer.postDelayed(loginCheck,900);
  }
+
+ final ArrayList<WebView> tabs=new ArrayList<>();
+ FrameLayout panel;
+ Button tabButton;
+ String hostOf(String url){
+   if(url==null)return "";
+   Uri u=Uri.parse(url);
+   return safe(u)?u.getHost().toLowerCase(Locale.ROOT):"";
+ }
+ void updateTabs(){
+   tabButton.setText(String.valueOf(tabs.size()));
+   tabButton.setContentDescription("Tabs, "+tabs.size()+" open. Hold for new tab");
+ }
+ void showTabs(){
+   if(!ready||clearing)return;
+   String[] labels=new String[tabs.size()+1];
+   labels[0]="+   New tab";
+   ArrayList<WebView> snapshot=new ArrayList<>(tabs);
+   for(int i=0;i<snapshot.size();i++){
+     WebView w=snapshot.get(i);
+     String host=hostOf(w.getUrl()),title=w.getTitle();
+     if(title==null||title.startsWith("https://"))title="";
+     title=title.replaceAll("[\\p{Cntrl}\\p{Cf}]"," ");
+     labels[i+1]=(w==web?"✓  ":"")+(host.isEmpty()?"New tab":host)+(title.isEmpty()?"":"\n"+title.substring(0,Math.min(55,title.length())));
+   }
+   new AlertDialog.Builder(this).setTitle("Tabs").setItems(labels,(d,i)->{
+     if(i==0)newTab(homepage());else selectTab(snapshot.get(i-1));
+   }).setNegativeButton("Done",null).setNeutralButton("Close current tab",(d,i)->closeTab(web)).show();
+ }
+ void selectTab(WebView next){
+   if(!tabs.contains(next)||web==next)return;
+   leaveVideo();closeFind();
+   web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(v=>v.pause())",null);
+   web.onPause();web.setVisibility(View.GONE);
+   web=next;loginEpoch++;hidePrompt=false;shownSite="";loginRow.setVisibility(View.GONE);
+   currentHost=hostOf(web.getUrl());siteStorage(web.getUrl());
+   displayAddress(web.getUrl()==null?"":web.getUrl());
+   bar.clearFocus();web.setVisibility(View.VISIBLE);web.onResume();web.requestFocus();
+   updateTabs();
+ }
+ WebView newTab(String url){
+   if(!ready||clearing||isDestroyed()||isFinishing())return null;
+   if(tabs.size()>=12){Toast.makeText(this,"Close a tab first (12 open)",Toast.LENGTH_SHORT).show();return null;}
+   WebView next=createTab();
+   selectTab(next);
+   if(url!=null)next.loadUrl(url);
+   return next;
+ }
+ void disposeTab(WebView w){
+   tabs.remove(w);panel.removeView(w);
+   w.stopLoading();w.setWebChromeClient(null);w.setWebViewClient(new WebViewClient());w.destroy();
+ }
+ void closeTab(WebView w){
+   if(!tabs.contains(w))return;
+   if(tabs.size()==1){if(newTab(homepage())==null)return;}
+   if(web==w)selectTab(tabs.get(Math.max(0,tabs.indexOf(w)-1)));
+   disposeTab(w);updateTabs();
+ }
+ void configureStorage(WebView view,String url){
+   boolean allow=privacyChoice("cookieRule")!=2 && (keepSites() || (aiCompat&&!AiSites.root(url).isEmpty()));
+   view.getSettings().setDomStorageEnabled(allow);
+ }
+ void configureTab(WebView view){
+   CookieManager.getInstance().setAcceptThirdPartyCookies(view,privacyChoice("cookieRule")==1);
+   configureStorage(view,view.getUrl());
+   view.getSettings().setJavaScriptEnabled(store.getBoolean("js",true));
+   view.getSettings().setLoadsImagesAutomatically(store.getBoolean("images",true));
+   view.getSettings().setTextZoom(store.getInt("zoom",100));
+ }
+ WebView createTab(){
+   final WebView tab=new WebView(this);
+   tab.setFindListener((index,total,done)->{
+     if(tab==web&&done&&term.length()>0)findCount.setText((total==0?0:index+1)+"/"+total);
+   });
+   
+   tab.setBackgroundColor(0xff162c38);
+   WebSettings prefs=tab.getSettings();
+   prefs.setJavaScriptEnabled(true);prefs.setDomStorageEnabled(false);
+   prefs.setCacheMode(WebSettings.LOAD_NO_CACHE);
+   prefs.setGeolocationEnabled(false);
+   prefs.setSaveFormData(false);
+   tab.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+   bar.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+   bar.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+   tab.setWebChromeClient(new WebChromeClient(){
+     public boolean onCreateWindow(WebView source,boolean dialog,boolean gesture,Message result){
+       if(!gesture||passwords!=null||source!=web||fullView!=null||!(result.obj instanceof WebView.WebViewTransport))return false;
+       WebView child=newTab(null);
+       if(child==null)return false;
+       ((WebView.WebViewTransport)result.obj).setWebView(child);
+       result.sendToTarget();
+       return true;
+     }
+     public void onCloseWindow(WebView child){
+       if(tabs.size()>1&&tabs.contains(child))closeTab(child);
+     }
+     public void onShowCustomView(View view,CustomViewCallback cb){
+       if(tab!=web||fullView!=null){cb.onCustomViewHidden();return;}
+       fullView=view;fullCallback=cb;
+       view.setBackgroundColor(0xff000000);
+       addContentView(view,new ViewGroup.LayoutParams(-1,-1));
+     }
+     public void onHideCustomView(){if(tab==web)leaveVideo();}
+     public void onReceivedIcon(WebView view,android.graphics.Bitmap icon){
+       String url=view.getUrl();if(icon==null||url==null||icon.isRecycled())return;
+       String host=Uri.parse(url).getHost();
+       if(host!=null)icons.put(host,android.graphics.Bitmap.createScaledBitmap(icon,64,64,true));
+     }
+     public void onPermissionRequest(PermissionRequest request){request.deny();}
+     public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback cb){cb.invoke(origin,false,false);}
+   });
+   prefs.setAllowFileAccess(false);prefs.setAllowContentAccess(false);
+   prefs.setSafeBrowsingEnabled(true);prefs.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+   prefs.setSupportMultipleWindows(true);
+   CookieManager.getInstance().setAcceptThirdPartyCookies(tab,false);
+   tab.setWebViewClient(new WebViewClient(){
+     volatile String owner="",rootSite="";
+     public void onPageCommitVisible(WebView w,String url){videoFilter(w,url);}
+     public void onPageFinished(WebView w,String url){videoFilter(w,url);}
+     public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest req){return !safe(req.getUrl());}
+     public void onPageStarted(WebView w,String url,android.graphics.Bitmap icon){
+       if(!tabs.contains(w))return;
+       owner=hostOf(url);rootSite=AiSites.root(url);
+       configureStorage(w,url);
+       if(w!=web){videoFilter(w,url);return;}
+       closeFind();currentHost=safe(Uri.parse(url))?Uri.parse(url).getHost().toLowerCase(Locale.ROOT):"";siteStorage(url);loginEpoch++;hidePrompt=false;shownSite="";loginRow.setVisibility(View.GONE);videoFilter(w,url);displayAddress(url);}
+     public void doUpdateVisitedHistory(WebView w,String url,boolean reload){if(w==web)displayAddress(url);}
+     public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest req){
+       Uri uri=req.getUrl();String h=uri.getHost();
+       if(!block || h==null || !"https".equalsIgnoreCase(uri.getScheme()))return null;
+       if(!req.isForMainFrame() && !owner.isEmpty() && store.getBoolean("shieldOff:"+owner,false))return null;
+       if(aiCompat&&!req.isForMainFrame()&&!rootSite.isEmpty()&&AiSites.allow(rootSite,uri.toString()))return null;
+       h=h.toLowerCase(Locale.ROOT);
+       String path=uri.getPath();
+       if(youtube&&youtubeHost(h)&&path!=null&&(path.startsWith("/pagead/")||path.startsWith("/api/stats/ads/")||path.startsWith("/youtubei/v1/player/ad_break"))){
+          hits.incrementAndGet();count.post(()->count.setText("  "+hits.get()+" blocked"));
+          return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
+       }
+       boolean extra=!req.isForMainFrame()&&Tracker.block(owner,h);
+       while(!h.isEmpty()){
+         if(hosts.contains(h)||extra){
+           hits.incrementAndGet();count.post(()->count.setText("  "+hits.get()+" blocked"));
+           return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
+         }
+         int i=h.indexOf('.');if(i<0)break;h=h.substring(i+1);
+       }return null;
+     }
+   });
+
+   tab.setOnLongClickListener(v->{
+     WebView.HitTestResult hit=tab.getHitTestResult();
+     if(hit==null||tab!=web||hit.getType()!=WebView.HitTestResult.SRC_ANCHOR_TYPE)return false;
+     String url=hit.getExtra();
+     if(hostOf(url).isEmpty())return false;
+     new AlertDialog.Builder(this).setTitle(hostOf(url)).setItems(new String[]{"Open in new tab","Copy link"},(d,i)->{
+       if(i==0)newTab(url);
+       else getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Link",url));
+     }).show();
+     return true;
+   });
+   configureTab(tab);
+   tabs.add(tabs.indexOf(web)+1,tab);panel.addView(tab,-1,-1);
+   return tab;
+ }
  WebView web;
  boolean ready=false;
  boolean selectNextTap=true;
@@ -653,44 +817,16 @@ public class Main extends Activity {
    top.addView(bar,new LinearLayout.LayoutParams(0,dp(52),1));
    button(top,"Go",v->go());
    initFind(root);
-   web=new WebView(this);
-   web.setFindListener((index,total,done)->{
-     if(done&&term.length()>0)findCount.setText((total==0?0:index+1)+"/"+total);
-   });
-   root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-   web.setBackgroundColor(0xff162c38);
-   WebSettings prefs=web.getSettings();
-   prefs.setJavaScriptEnabled(true);prefs.setDomStorageEnabled(false);
-   prefs.setCacheMode(WebSettings.LOAD_NO_CACHE);
-   prefs.setGeolocationEnabled(false);
-   prefs.setSaveFormData(false);
-   web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
-   bar.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-   bar.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-   web.setWebChromeClient(new WebChromeClient(){
-     public void onShowCustomView(View view,CustomViewCallback cb){
-       if(fullView!=null){cb.onCustomViewHidden();return;}
-       fullView=view;fullCallback=cb;
-       view.setBackgroundColor(0xff000000);
-       addContentView(view,new ViewGroup.LayoutParams(-1,-1));
-     }
-     public void onHideCustomView(){leaveVideo();}
-     public void onReceivedIcon(WebView view,android.graphics.Bitmap icon){
-       String url=view.getUrl();if(icon==null||url==null||icon.isRecycled())return;
-       String host=Uri.parse(url).getHost();
-       if(host!=null)icons.put(host,android.graphics.Bitmap.createScaledBitmap(icon,64,64,true));
-     }
-     public void onPermissionRequest(PermissionRequest request){request.deny();}
-     public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback cb){cb.invoke(origin,false,false);}
-   });
+   tabButton=button(top,"1",v->showTabs());
+   tabButton.setOnLongClickListener(v->{newTab(homepage());return true;});
+   panel=new FrameLayout(this);
+   root.addView(panel,new LinearLayout.LayoutParams(-1,0,1));
+   web=createTab();
+   updateTabs();
    web.clearCache(true);
    if(!keepSites())WebStorage.getInstance().deleteAllData();
    bar.setEnabled(false);
    
-   prefs.setAllowFileAccess(false);prefs.setAllowContentAccess(false);
-   prefs.setSafeBrowsingEnabled(true);prefs.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-   prefs.setSupportMultipleWindows(true);
-   CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
    loginRow=new LinearLayout(this);root.addView(loginRow);loginRow.setVisibility(View.GONE);
    Button fillBtn=button(loginRow,"Autofill",v->quick(false));
    Button saveBtn=button(loginRow,"Save login",v->quick(true));
@@ -719,7 +855,8 @@ public class Main extends Activity {
    starButton.setContentDescription("Save bookmark. Hold for Quick access");
    starButton.setOnLongClickListener(v->{quickAccess();return true;});
    button(bottom,"☰",v->new AlertDialog.Builder(this).setTitle("Aegis")
-     .setItems(new String[]{"Bookmarks","Settings","Privacy and site data","About Aegis","Local sync","Server account and sync","Open in NewPipe","Passwords","Find on page","Saved Shield rules","Quick access"},(dlg,index)->{
+     .setItems(new String[]{"New tab","Tabs","Bookmarks","Settings","Privacy and site data","About Aegis","Local sync","Server account and sync","Open in NewPipe","Passwords","Find on page","Saved Shield rules","Quick access"},(dlg,index)->{
+       if(index==0){newTab(homepage());return;}if(index==1){showTabs();return;}index-=2;
        if(index==0)bookmarks();
        else if(index==1)settings();
        else if(index==3)about();
@@ -731,13 +868,13 @@ public class Main extends Activity {
        else if(index==9)savedRules();
        else if(index==10)quickAccess();
        else if(index==2) new AlertDialog.Builder(this).setTitle("Privacy and site data")
-    .setMessage("Single tab • HTTPS only. Android may keep the current HTTPS address with this task for recovery. Standard remembers logins. Strict clears cookies at launch and disables DOM storage. Custom controls are in Settings. Use Clear site data before leaving. Some site data may remain on disk. Uses domain rules derived from EasyList and EasyPrivacy (easylist.to), CC BY-SA 3.0, creativecommons.org/licenses/by-sa/3.0/. Filter updates require a new build.")
+    .setMessage("Up to 12 tabs • HTTPS only. Android may keep the current HTTPS address with this task for recovery. Standard remembers logins. Strict clears cookies at launch and disables DOM storage. Custom controls are in Settings. Use Clear site data before leaving. Some site data may remain on disk. Uses domain rules derived from EasyList and EasyPrivacy (easylist.to), CC BY-SA 3.0, creativecommons.org/licenses/by-sa/3.0/. Filter updates require a new build.")
      .setNegativeButton("Close",null).setPositiveButton("Settings",(d,n)->settings())
     .setNeutralButton("Clear site data",(d,n)->new AlertDialog.Builder(this)
      .setTitle("Clear site data?").setMessage("This signs you out of websites and closes the current page. Bookmarks are kept.")
      .setNegativeButton("Cancel",null).setPositiveButton("Clear",(confirm,which)->{
        if(clearing || isFinishing() || isDestroyed())return;
-       clearing=true;web.stopLoading();web.clearCache(true);web.clearHistory();WebStorage.getInstance().deleteAllData();
+       clearing=true;for(WebView t:new ArrayList<>(tabs))if(t!=web)disposeTab(t);web.stopLoading();web.clearCache(true);web.clearHistory();WebStorage.getInstance().deleteAllData();
        CookieManager.getInstance().removeAllCookies(done->{
          if(!isFinishing() && !isDestroyed())recreate();
        });
@@ -749,33 +886,6 @@ public class Main extends Activity {
      while((line=r.readLine())!=null)script.append(line).append('\n');
      filterScript=script.toString();
    }catch(IOException ex){youtube=false;}
-   web.setWebViewClient(new WebViewClient(){
-     public void onPageCommitVisible(WebView w,String url){videoFilter(w,url);}
-     public void onPageFinished(WebView w,String url){videoFilter(w,url);}
-     public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest req){return !safe(req.getUrl());}
-     public void onPageStarted(WebView w,String url,android.graphics.Bitmap icon){closeFind();currentHost=safe(Uri.parse(url))?Uri.parse(url).getHost().toLowerCase(Locale.ROOT):"";siteStorage(url);loginEpoch++;hidePrompt=false;shownSite="";loginRow.setVisibility(View.GONE);videoFilter(w,url);displayAddress(url);}
-     public void doUpdateVisitedHistory(WebView w,String url,boolean reload){displayAddress(url);}
-     public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest req){
-       Uri uri=req.getUrl();String h=uri.getHost();
-       if(!block || h==null || !"https".equalsIgnoreCase(uri.getScheme()))return null;
-       if(!req.isForMainFrame() && !currentHost.isEmpty() && store.getBoolean("shieldOff:"+currentHost,false))return null;
-       if(aiCompat&&!req.isForMainFrame()&&!aiRoot.isEmpty()&&AiSites.allow(aiRoot,uri.toString()))return null;
-       h=h.toLowerCase(Locale.ROOT);
-       String path=uri.getPath();
-       if(youtube&&youtubeHost(h)&&path!=null&&(path.startsWith("/pagead/")||path.startsWith("/api/stats/ads/")||path.startsWith("/youtubei/v1/player/ad_break"))){
-          hits.incrementAndGet();count.post(()->count.setText("  "+hits.get()+" blocked"));
-          return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
-       }
-       boolean extra=!req.isForMainFrame()&&Tracker.block(currentHost,h);
-       while(!h.isEmpty()){
-         if(hosts.contains(h)||extra){
-           hits.incrementAndGet();count.post(()->count.setText("  "+hits.get()+" blocked"));
-           return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
-         }
-         int i=h.indexOf('.');if(i<0)break;h=h.substring(i+1);
-       }return null;
-     }
-   });
    FrameLayout frame=new FrameLayout(this);
    browser=root;frame.addView(browser,-1,-1);
    manager=new Bookmarks(this);manager.setVisibility(View.GONE);frame.addView(manager,-1,-1);
@@ -798,7 +908,7 @@ public class Main extends Activity {
    if(keepSites())begin.run();
    else CookieManager.getInstance().removeAllCookies(done->begin.run());
  }
- public void onBackPressed(){if(findRow!=null&&findRow.getVisibility()==View.VISIBLE){closeFind();return;}if(fullView!=null){leaveVideo();return;}if(manager!=null&&manager.getVisibility()==View.VISIBLE)manager.back();else if(web.canGoBack())web.goBack();else super.onBackPressed();}
+ public void onBackPressed(){if(findRow!=null&&findRow.getVisibility()==View.VISIBLE){closeFind();return;}if(fullView!=null){leaveVideo();return;}if(manager!=null&&manager.getVisibility()==View.VISIBLE)manager.back();else if(web.canGoBack())web.goBack();else if(tabs.size()>1)closeTab(web);else super.onBackPressed();}
  protected void onDestroy(){
    timer.removeCallbacks(loginCheck);timer.removeCallbacks(poll);generation++;session=null;
    if(web==null){super.onDestroy();return;}
@@ -808,6 +918,6 @@ public class Main extends Activity {
      WebStorage.getInstance().deleteAllData();
      CookieManager.getInstance().removeAllCookies(null);
    }
-   web.destroy();super.onDestroy();
+   for(WebView t:new ArrayList<>(tabs))disposeTab(t);super.onDestroy();
  }
 }
