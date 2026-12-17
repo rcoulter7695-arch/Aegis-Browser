@@ -1,3 +1,7 @@
+# RC11 test build
+
+New Android navigation, searchable tab cards and sign-in controls. Desktop preserves opener and form submission context for more user-initiated pop-ups.
+
 # RC10 · Aevora Browser
 
 A New Era of Privacy. Updated app labels, installers, launchers, About screens and update channel. Retained the A logo, profile locations and sync identifiers. Older releases remain under their original filenames and tags.

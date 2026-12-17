@@ -1,3 +1,7 @@
+# RC11 testing
+
+Android has a compact toolbar and searchable tab grid. Hold Bookmarks to save, hold the tab counter to add a tab, and use the menu for navigation. Disable tab previews in Settings if desired. They are held in memory and can include sensitive content. Sign-in storage for GitHub, Google and Claude is opt-in. Android WebView site data may reach disk before a later strict-mode launch clears it. If Google refuses WebView, open the original site in another browser from the menu and continue there. No login session transfers back.
+
 # Aevora for Android · RC10
 
 Install over the existing Aegis app. The package ID and signing certificate are unchanged. Use the tab counter or Menu → New tab to open and manage tabs. Only the current address may be restored after process termination.

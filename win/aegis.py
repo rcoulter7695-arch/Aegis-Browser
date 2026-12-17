@@ -61,6 +61,12 @@ def ai_site(url):
         if url.host() in (root,'www.'+root):return root
     return None
 
+def login_page(url):
+    return (url.scheme()=='https' and not url.userInfo() and url.port(443)==443 and
+            ((url.host()=='github.com' and url.path().split('/')[1:2] in (['login'],['session'],['sessions'],['signup']))
+            or (url.host() in ('claude.ai','www.claude.ai') and url.path().startswith('/login'))
+            or url.host()=='accounts.google.com'))
+
 def google_identity(url):
     return (url.scheme()=='https' and url.host()=='accounts.google.com'
             and url.port(443)==443 and not url.userInfo())
@@ -128,6 +134,10 @@ class Guard(QWebEngineUrlRequestInterceptor):
         if kind!='mainframe' and tracker(source.host(),url.host()):return True
         if self.youtube and url.host() in ('youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','www.youtube-nocookie.com','youtube-nocookie.com') and url.path().startswith(('/pagead/','/api/stats/ads/','/youtubei/v1/player/ad_break')):
             return True
+        if login_page(source) and url.scheme()=='https' and url.port(443)==443 and not url.userInfo():
+            if source.host()=='github.com' and url.host()=='github.githubassets.com' and url.path().startswith('/assets/'):return False
+            if google_identity(source) and consent_resource(source,url):return False
+            if google_identity(url) and url.path().startswith('/gsi/') and not url.path().startswith('/gsi/log'):return False
         if self.ai and consent_resource(source,url):return False
         if (self.ai and ai_site(source) and google_identity(url)
                 and url.path().startswith('/gsi/')):
@@ -275,7 +285,7 @@ class Page(QWebEnginePage):
                 self.vendor_access=vendor_site(url)
                 self.settings().setAttribute(QWebEngineSettings.WebAttribute.ReadingFromCanvasEnabled,self.vendor_access)
         if main:self.accept_auth(url)
-        if main and getattr(self,'auth_popup',False) and blank_page(url):
+        if main and (getattr(self,'auth_popup',False) or getattr(self,'opened_window',False)) and blank_page(url):
             return True
         if main:
             ok=url.scheme()=='https' and bool(url.host()) and not url.userInfo()
@@ -734,7 +744,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         logo=QLabel()
         logo.setPixmap(self.windowIcon().pixmap(80,80))
         layout.addWidget(logo,0,Qt.AlignmentFlag.AlignCenter)
-        for text,size,color in [('Aevora Browser',26,'#ffffff'),('A New Era of Privacy',15,'#67e2c5'),('1.0.0 RC10',13,'#67e2c5'),
+        for text,size,color in [('Aevora Browser',26,'#ffffff'),('A New Era of Privacy',15,'#67e2c5'),('1.0.0 RC11',13,'#67e2c5'),
                                 ('Created by Randall Coulter',18,'#ffffff'),('© 2026 Randall Coulter',14,'#b8cdd5')]:
             line=QLabel(text)
             line.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1122,7 +1132,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         auth=getattr(page,'auth_popup',False)
         page.vendor_access=vendor_site(url) or (getattr(page,'vendor_child',False) and (blank_page(url) or vendor_blob(url)))
         v.settings().setAttribute(QWebEngineSettings.WebAttribute.ReadingFromCanvasEnabled,
-                                  bool(workspace_document(url) or gmail_preview(url) or page.vendor_access or (self.guard.ai and (ai_site(url) or (auth and google_identity(url))))))
+                                  bool((login_page(url) and url.host()=='github.com') or workspace_document(url) or gmail_preview(url) or page.vendor_access or (self.guard.ai and (ai_site(url) or (auth and google_identity(url))))))
 
     def sign_report(self):
         v=self.view()
@@ -1218,7 +1228,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             req.openIn(page)
             child.setFocus()
             return
-        if ai_site(opener.url()) and (google_identity(url) or url.isEmpty() or blank_page(url)):
+        if opener.url().scheme()=='https' and (google_identity(url) or (ai_site(opener.url()) and (url.isEmpty() or blank_page(url)))):
             # Preserve the original popup, POST body and opener for Google Identity.
             import weakref
             parent=weakref.ref(opener)
@@ -1247,8 +1257,15 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             return
         if req.isUserInitiated() and req.requestedUrl().scheme()=='magnet':
             return self.transfers.offer(req.requestedUrl().toString(QUrl.ComponentFormattingOption.FullyEncoded))
-        if req.isUserInitiated() and req.requestedUrl().scheme()=='https':
-            self.new(False).setUrl(req.requestedUrl())
+        if url.isEmpty() or blank_page(url) or (url.scheme()=='https' and url.host() and not url.userInfo()):
+            import weakref
+            parent=weakref.ref(opener)
+            child=self.new(False)
+            page=child.page()
+            page.opened_window=True
+            page.windowCloseRequested.connect(lambda:self.close_signin(child,parent()),Qt.ConnectionType.QueuedConnection)
+            req.openIn(page)
+            child.setFocus()
     def sync(self):
         if getattr(self,'video_view',None) and self.view()!=self.video_view:self.escape()
         self.check_login.setVisible(bool(self.view() and getattr(self.view().page(),'auth_popup',False)))

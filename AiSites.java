@@ -10,6 +10,21 @@ final class AiSites {
      return u.getHost().toLowerCase(Locale.ROOT);
    }catch(Exception ex){return "";}
  }
+ static boolean loginOrigin(String url){
+   String h=host(url);
+   return h.equals("github.com")||h.equals("accounts.google.com")||h.equals("claude.ai")||h.equals("www.claude.ai");
+ }
+ static boolean loginAsset(String source,String url){
+   String h=host(url);
+   if(h.isEmpty())return false;
+   String path=URI.create(url).getPath();
+   if(path==null)return false;
+   if(source.equals("github.com")&&h.equals("github.githubassets.com"))return path.startsWith("/assets/");
+   if(source.equals("accounts.google.com")&&(h.equals("www.gstatic.com")||h.equals("ssl.gstatic.com")))
+     return path.startsWith("/_/")||path.startsWith("/accounts/")||path.startsWith("/recaptcha/");
+   return (source.equals("claude.ai")||source.equals("www.claude.ai")||source.equals("github.com")) &&
+     h.equals("accounts.google.com")&&path.startsWith("/gsi/")&&!path.startsWith("/gsi/log");
+ }
  static String root(String url){
    String h=host(url);
    if(h.equals("www.chatgpt.com")||h.equals("chatgpt.com"))return "chatgpt.com";
