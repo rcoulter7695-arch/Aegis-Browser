@@ -12,4 +12,4 @@ try:
     os.environ['QTWEBENGINE_LOCALES_PATH']=str(qt/'translations'/'qtwebengine_locales')
     runpy.run_path(str(root/'aegis.py'),run_name='__main__')
 except Exception:
-    ctypes.windll.user32.MessageBoxW(0,traceback.format_exc(),"Aegis startup error",16)
+    ctypes.windll.user32.MessageBoxW(0,traceback.format_exc(),"Aevora startup error",16)

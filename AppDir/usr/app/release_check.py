@@ -1,4 +1,4 @@
-"""Aegis stable channel. Build-time trust anchor, no remote key enrollment."""
+"""Aevora stable channel. Build-time trust anchor, no remote key enrollment."""
 import threading, base64, hashlib, os, re, ssl, sys, tempfile, time, urllib.request
 from pathlib import Path
 import certifi
@@ -8,7 +8,7 @@ from Cryptodome.Signature import pkcs1_15
 from PyQt6.QtCore import QObject, pyqtSignal, QStandardPaths
 from PyQt6.QtWidgets import QMessageBox
 CHANNEL=Path(__file__).with_name('channel.txt').read_text().split()
-BUILD=28
+BUILD=29
 import json, urllib.error
 def newer(data):
     if len(data)>262144:raise ValueError()
@@ -66,7 +66,7 @@ class Check(QObject):
                 except urllib.error.HTTPError as e:
                     if e.code!=404:raise
                     tag=None
-                self.report.emit('Aegis '+tag+' is available. See GitHub Releases for downloads.' if tag else 'No newer stable release found.',-1 if tag else 0)
+                self.report.emit('Aevora '+tag+' is available. See GitHub Releases for downloads.' if tag else 'No newer stable release found.',-1 if tag else 0)
                 return
             repo,key=CHANNEL
             with client.open(origin+'latest/download/aegis.feed',timeout=20) as r:
@@ -77,11 +77,11 @@ class Check(QObject):
                 self.report.emit('No newer stable build.',code)
                 return
             i=int(os.name=='nt')
-            name='Aegis-'+v+'-'+NAMES[i]
-            dest=Path(self.folder)/'Aegis Updates'/name
+            name='Aevora-'+v+'-'+NAMES[i]
+            dest=Path(self.folder)/'Aevora Updates'/name
             if not dest.exists() or dest.is_symlink() or hashlib.file_digest(dest.open('rb'),'sha256').hexdigest()!=hashes[i]:
                 with client.open(origin+'download/v'+v+'/'+name,timeout=30) as r: stage(r,hashes[i],dest)
-            self.report.emit('Verified update ready. Close Aegis before installing.\n'+str(dest),code)
+            self.report.emit('Verified update ready. Close Aevora before installing.\n'+str(dest),code)
         except Exception: self.report.emit('Update check failed. No new package was accepted.',0)
 
 def start(w,manual=False):

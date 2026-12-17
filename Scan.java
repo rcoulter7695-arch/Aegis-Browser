@@ -18,7 +18,7 @@ public class Scan extends Activity implements SurfaceHolder.Callback,Camera.Prev
    super.onCreate(state);
    getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
    LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
-   TextView title=new TextView(this);title.setText("Scan the Aegis code on your desktop");title.setTextSize(18);title.setPadding(30,36,30,24);root.addView(title);
+   TextView title=new TextView(this);title.setText("Scan the Aevora code on your desktop");title.setTextSize(18);title.setPadding(30,36,30,24);root.addView(title);
    SurfaceView surface=new SurfaceView(this);preview=surface.getHolder();preview.addCallback(this);
    root.addView(surface,new LinearLayout.LayoutParams(-1,0,1));
    Button cancel=new Button(this);cancel.setText("Cancel");cancel.setOnClickListener(v->finish());root.addView(cancel);

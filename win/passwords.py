@@ -99,7 +99,7 @@ def manage(parent,quick=None):
             return
     d=QDialog(parent)
     d.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose,True)
-    d.setWindowTitle('Aegis passwords • Local only')
+    d.setWindowTitle('Aevora passwords • Local only')
     d.setMinimumWidth(420)
     f=QFormLayout(d)
     def label(text):
@@ -178,7 +178,7 @@ def manage(parent,quick=None):
             try:device.save(device_file,state['key'])
             except OSError:
                 device._session[device_file]=state['key']
-                QMessageBox.information(d,'Session only','System key storage is unavailable. Autofill will remember this unlock until Aegis closes. On Linux, check secret-tool and your desktop keyring.')
+                QMessageBox.information(d,'Session only','System key storage is unavailable. Autofill will remember this unlock until Aevora closes. On Linux, check secret-tool and your desktop keyring.')
         for e in [go,master,again,remember,warning,forget]:
             if e:f.setRowVisible(e,False)
         hint.setText('Select an account or enter a new one. Locks after two minutes.')

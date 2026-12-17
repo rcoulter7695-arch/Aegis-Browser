@@ -1,3 +1,7 @@
+# RC10 · Aevora
+
+Linux AppImage self-test and 19 offscreen suites passed, including simulated YouTube, Gmail, VendorSuite, downloads, password, cookie, upgrade notification and uninstall checks. A separate temporary HOME installation replaced the old executable and preserved a settings marker. Windows archive integrity and staged source comparison passed. Android certificate matched RC9. Node video and simulated tab tests passed. Live account, real profile migration, native Windows and Android testing remain outstanding.
+
 # RC9 local checks
 
 Run node video-test.cjs and python3 tab-test.py with a JDK. Run youtube_test.py with the desktop runtime and desktop on PYTHONPATH. These fixtures simulate player metadata, ad state and tab changes. They do not verify signed-in YouTube or physical Android or Windows devices.

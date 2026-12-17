@@ -14,7 +14,7 @@ def sign(path,directory,version,code):
     if Path('desktop/channel.txt').read_text().split()[-1]!=public(path):raise ValueError('Public key mismatch')
     hashes=[]
     for suffix in ['x86_64.AppImage','Windows-x64.exe','Android.apk']:
-        with (root/f'Aegis-{version}-{suffix}').open('rb') as f:
+        with (root/f'Aevora-{version}-{suffix}').open('rb') as f:
             hashes.append(hashlib.file_digest(f,'sha256').hexdigest())
     body=(' '.join(['aegis-v1',code,version,str(int(time.time())+30*86400),*hashes])+'\n').encode()
     sig=subprocess.check_output(['openssl','dgst','-sha256','-sign',path],input=body)

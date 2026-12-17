@@ -33,7 +33,7 @@ def validate(values):
             if not url.startswith('https://') or not u.hostname or '@' in u.netloc or '\\' in url or any(ord(c)<33 for c in url):raise Problem('Invalid saved URL.')
         elif k=='zoom' and v.isdigit() and 50<=int(v)<=200:continue
         elif k in ('startup','newtab','ads','js','images') and v in ('true','false'):continue
-        else:raise Problem('Unknown setting. Update Aegis.')
+        else:raise Problem('Unknown setting. Update Aevora.')
     return values
 
 def request(session,op,**kwargs):

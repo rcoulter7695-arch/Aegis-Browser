@@ -144,7 +144,7 @@ final class Passwords {
        }catch(Exception ex){handler.post(()->{go.setEnabled(true);status.setText("Incorrect passphrase or unreadable vault.");});}
      }).start();
    });
-   AlertDialog d=new AlertDialog.Builder(a).setTitle("Aegis passwords").setView(scroll).setNegativeButton("Lock",null).create();
+   AlertDialog d=new AlertDialog.Builder(a).setTitle("Aevora passwords").setView(scroll).setNegativeButton("Lock",null).create();
    d.setOnDismissListener(x->lock());show(d);
    handler.postDelayed(expire,120000);
  }

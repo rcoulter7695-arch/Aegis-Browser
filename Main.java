@@ -181,8 +181,8 @@ public class Main extends Activity {
  byte[] pendingUpdate;
  void about(){
    new AlertDialog.Builder(this).setIcon(getApplicationInfo().icon)
-     .setTitle("Aegis Browser")
-     .setMessage("Version 1.0.0-rc9\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAegis application source is licensed under GNU GPL v3.")
+     .setTitle("Aevora Browser")
+     .setMessage("A New Era of Privacy\nVersion 1.0.0-rc10\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAevora application source is licensed under GNU GPL v3.")
      .setNegativeButton("Updates",(d,i)->{android.content.SharedPreferences p=getSharedPreferences("release",0);new AlertDialog.Builder(this).setTitle("Browser updates").setMultiChoiceItems(new String[]{"Check GitHub for updates on launch"},new boolean[]{p.getBoolean("auto",true)},(box,j,on)->p.edit().putBoolean("auto",on).apply()).setPositiveButton("Check now",(box,j)->Release.check(this,true)).setNegativeButton("Close",null).show();})
      .setPositiveButton("Close",null)
      .setNeutralButton("Copyright and licenses",(d,i)->licenses()).show();
@@ -202,7 +202,7 @@ public class Main extends Activity {
  void settings(){
    LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(18),dp(8),dp(18),dp(8));
    ScrollView scroll=new ScrollView(this);scroll.addView(box);
-   Button defaults=new Button(this);defaults.setText("Make Aegis default browser…");
+   Button defaults=new Button(this);defaults.setText("Make Aevora default browser…");
    defaults.setOnClickListener(v->{
      try{
        if(Build.VERSION.SDK_INT>=29){
@@ -301,12 +301,12 @@ public class Main extends Activity {
            generation++;session=peer;syncState="Paired";sync(null,null);
          }catch(Exception error){Toast.makeText(this,"Cannot store pairing key.",1).show();}
        }).setNegativeButton("Cancel",null).show();
-   }catch(Exception ex){Toast.makeText(this,"Invalid Aegis pairing code",1).show();}
+   }catch(Exception ex){Toast.makeText(this,"Invalid Aevora pairing code",1).show();}
  }
  void localDialog(){
    if(session!=null&&!(session instanceof Local)){Toast.makeText(this,"Sign out of server sync first.",1).show();return;}
    if(syncing){Toast.makeText(this,"Sync in progress",0).show();return;}
-   AlertDialog.Builder prompt=new AlertDialog.Builder(this).setTitle("Aegis • Local sync");
+   AlertDialog.Builder prompt=new AlertDialog.Builder(this).setTitle("Aevora • Local sync");
    if(store.contains("pairSecret")){
      prompt.setMessage(syncState+"\n"+(session==null?"Leave and pair again.":"Desktop at "+session.server+" • checks every 30 seconds while active."))
        .setNeutralButton("Leave group",(d,i)->{
@@ -627,7 +627,7 @@ public class Main extends Activity {
    String typed=VideoLink.clean(bar.getText().toString()),current=VideoLink.clean(web.getUrl());
    EditText field=new EditText(this);field.setSingleLine();field.setInputType(17);field.setHint("YouTube link");
    field.setText(typed!=null?typed:current==null?"":current);
-   AlertDialog d=new AlertDialog.Builder(this).setTitle("Open in NewPipe").setMessage("Send this video link to the installed NewPipe app. Aegis does not send cookies or login details.")
+   AlertDialog d=new AlertDialog.Builder(this).setTitle("Open in NewPipe").setMessage("Send this video link to the installed NewPipe app. Aevora does not send cookies or login details.")
      .setView(field).setPositiveButton("Open",null).setNegativeButton("Cancel",null).show();
    d.getButton(-1).setOnClickListener(v->{
      String url=VideoLink.clean(field.getText().toString());
@@ -638,7 +638,7 @@ public class Main extends Activity {
        if(url.equals(current))web.evaluateJavascript("document.querySelectorAll('video').forEach(v=>v.pause())",null);
        d.dismiss();
      }catch(android.content.ActivityNotFoundException|SecurityException ex){
-       Toast.makeText(this,"Install NewPipe first, or play in Aegis.",1).show();
+       Toast.makeText(this,"Install NewPipe first, or play in Aevora.",1).show();
      }
    });
  }
@@ -709,7 +709,7 @@ public class Main extends Activity {
    if(host.isEmpty())return;
    String key="shieldOff:"+host;
    boolean off=store.getBoolean(key,false);
-   new AlertDialog.Builder(this).setTitle("Aegis Shield")
+   new AlertDialog.Builder(this).setTitle("Aevora Shield")
     .setMessage(host+"\n"+hits.get()+" requests blocked this session. This setting applies to this hostname.").setNegativeButton("Cancel",null)
     .setPositiveButton(off?"Enable protection":"Pause protection",(d,n)->{
         if(host.equals(currentHost)){
@@ -845,8 +845,8 @@ public class Main extends Activity {
    count.setCompoundDrawablesRelative(shieldLogo,null,null,null);
    count.setGravity(Gravity.CENTER_VERTICAL);
    count.setMinHeight(dp(48));count.setPadding(dp(8),0,0,0);
-   count.setTooltipText("Aegis Shield");
-   count.setOnClickListener(v->shield());count.setContentDescription("Aegis Shield");
+   count.setTooltipText("Aevora Shield");
+   count.setOnClickListener(v->shield());count.setContentDescription("Aevora Shield");
    bottom.addView(count,new LinearLayout.LayoutParams(0,-2,1));
    button(bottom,"↻",v->web.reload());
    button(bottom,"→",v->{if(web.canGoForward())web.goForward();});
@@ -854,8 +854,8 @@ public class Main extends Activity {
    Button starButton=button(bottom,"☆",v->saveLink(web.getUrl(),web.getTitle()));
    starButton.setContentDescription("Save bookmark. Hold for Quick access");
    starButton.setOnLongClickListener(v->{quickAccess();return true;});
-   button(bottom,"☰",v->new AlertDialog.Builder(this).setTitle("Aegis")
-     .setItems(new String[]{"New tab","Tabs","Bookmarks","Settings","Privacy and site data","About Aegis","Local sync","Server account and sync","Open in NewPipe","Passwords","Find on page","Saved Shield rules","Quick access"},(dlg,index)->{
+   button(bottom,"☰",v->new AlertDialog.Builder(this).setTitle("Aevora")
+     .setItems(new String[]{"New tab","Tabs","Bookmarks","Settings","Privacy and site data","About Aevora","Local sync","Server account and sync","Open in NewPipe","Passwords","Find on page","Saved Shield rules","Quick access"},(dlg,index)->{
        if(index==0){newTab(homepage());return;}if(index==1){showTabs();return;}index-=2;
        if(index==0)bookmarks();
        else if(index==1)settings();

@@ -1,3 +1,7 @@
+# Aevora for Android · RC10
+
+Install over the existing Aegis app. The package ID and signing certificate are unchanged. Use the tab counter or Menu → New tab to open and manage tabs. Only the current address may be restored after process termination.
+
 # Android 1.0.0 RC7
 
 Install over RC2. Tap the star to save a bookmark and select Show in Quick access. Hold the star or use Menu → Quick access. Use the bookmark row menu to pin or unpin. The most recently pinned link appears first. Pins are device-local. Android uses System WebView and does not include desktop torrents, desktop canvas rules or the desktop toolbar.

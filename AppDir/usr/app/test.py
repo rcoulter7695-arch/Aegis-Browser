@@ -87,7 +87,7 @@ w.showNormal()
 print('Startup modes and fullscreen toggle passed')
 buttons={(b.property('command') or b.text()):b for b in w.findChildren(QPushButton)}
 assert 'VPN' not in buttons
-assert [a.text() for a in buttons['Video'].menu().actions()]==['Aegis Player (beta)','Open in mpv']
+assert [a.text() for a in buttons['Video'].menu().actions()]==['Aevora Player (beta)','Open in mpv']
 import vault
 assert vault.os.path.exists(vault.certifi.where())
 sample=vault.account('https://test.invalid','test','test-only passphrase')
@@ -115,7 +115,7 @@ def check_scroll():
     start=footer.pos()
     bar.setValue(bar.maximum())
     QTest.qWait(60)
-    about=next(b for b in d.findChildren(QPushButton) if b.text()=='About Aegis')
+    about=next(b for b in d.findChildren(QPushButton) if b.text()=='About Aevora')
     assert not about.visibleRegion().isEmpty()
     for button in footer.buttons():
         assert not button.visibleRegion().isEmpty()
@@ -155,14 +155,14 @@ def verify_license():
 def verify_about():
     d=app.activeModalWidget()
     labels=[label.text() for label in d.findChildren(QLabel)]
-    assert 'Created by Randall Coulter' in labels and '1.0.0 RC9' in labels
+    assert 'Created by Randall Coulter' in labels and '1.0.0 RC10' in labels
     QTimer.singleShot(50,verify_license)
     next(b for b in d.findChildren(QPushButton) if b.text()=='Copyright and licenses').click()
     d.accept()
 def open_about():
     d=app.activeModalWidget()
     QTimer.singleShot(50,verify_about)
-    next(b for b in d.findChildren(QPushButton) if b.text()=='About Aegis').click()
+    next(b for b in d.findChildren(QPushButton) if b.text()=='About Aevora').click()
     d.reject()
 QTimer.singleShot(50,open_about)
 w.settings_dialog()

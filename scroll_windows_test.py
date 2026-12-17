@@ -7,7 +7,7 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QScrollArea
 from tempfile import TemporaryDirectory
 temp=TemporaryDirectory()
-app=QApplication(['AegisScrollTest'])
+app=QApplication(['AevoraScrollTest'])
 def isolated(*args):return QSettings(temp.name+'/prefs.ini',QSettings.Format.IniFormat)
 aegis.QSettings=isolated
 isolated().setValue('startup',False)
@@ -34,7 +34,7 @@ def check():
     footer=d.findChild(QDialogButtonBox)
     bar.setValue(bar.maximum())
     QTest.qWait(80)
-    for title in ['About Aegis','Make Aegis my default browser…']:
+    for title in ['About Aevora','Make Aevora my default browser…']:
         b=next(x for x in d.findChildren(QPushButton) if x.text()==title)
         assert not b.visibleRegion().isEmpty(),title
     assert all(not x.visibleRegion().isEmpty() for x in footer.buttons())

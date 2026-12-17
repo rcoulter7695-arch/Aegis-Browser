@@ -41,7 +41,7 @@ def extract(url):
     with YoutubeDL(opts) as ydl:
         result=ydl.extract_info(url,download=False)
         if not result or result.get('is_live') or not allowed_stream(result.get('url','')):raise ValueError()
-        return result['url'],str(result.get('title') or 'Aegis Player')
+        return result['url'],str(result.get('title') or 'Aevora Player')
 
 def external(mode,url):
     if canonical(url)!=url:raise ValueError()
@@ -57,7 +57,7 @@ class Player(QDialog):
         super().__init__(parent)
         from PyQt6.QtMultimedia import QAudioOutput,QMediaPlayer
         from PyQt6.QtMultimediaWidgets import QVideoWidget
-        self.setWindowTitle('Aegis Player')
+        self.setWindowTitle('Aevora Player')
         self.resize(870,540)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.video=QVideoWidget()
@@ -102,7 +102,7 @@ class Player(QDialog):
         elif self.toggle.isEnabled():self.media.play()
     def load(self,data):
         if not data:self.fail();return
-        self.status.setText(data[1]);self.setWindowTitle(data[1][:100]+' • Aegis Player')
+        self.status.setText(data[1]);self.setWindowTitle(data[1][:100]+' • Aevora Player')
         self.toggle.setEnabled(True);self.media.setSource(QUrl(data[0]));self.media.play()
     def fail(self):
         self.status.setText('No playable stream. Try updating Deno, or using browser playback.')
@@ -121,7 +121,7 @@ class VideoOptions:
         b.setToolTip('Play a YouTube link • Ctrl+Shift+Y')
         menu=QMenu(b)
         menu.setStyleSheet('QMenu{background:#182834;color:white;padding:6px}QMenu::item{padding:9px 16px}QMenu::item:selected{background:#28544e}')
-        menu.addAction('Aegis Player (beta)',lambda:self.play_video('native'))
+        menu.addAction('Aevora Player (beta)',lambda:self.play_video('native'))
         menu.addAction('Open in mpv',lambda:self.play_video('mpv'))
         b.setMenu(menu);bar.addWidget(b)
         QShortcut(QKeySequence('Ctrl+Shift+Y'),self).activated.connect(lambda:self.play_video('native'))
@@ -141,7 +141,7 @@ class VideoOptions:
                 player=Player(self,url)
                 player.show()
             except (ImportError,OSError,RuntimeError):
-                QMessageBox.warning(self,'Video','Aegis Player could not start. Try mpv.');return
+                QMessageBox.warning(self,'Video','Aevora Player could not start. Try mpv.');return
         else:
             try:
                 args=external(mode,url)

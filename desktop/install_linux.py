@@ -23,6 +23,6 @@ def install(source,home):
     icon=share/'icons/aegis-browser.png'
     if source.resolve()!=dest.resolve():replace(source,dest,0o755)
     replace(Path(__file__).with_name('aegis.png'),icon,0o644)
-    replace(f'[Desktop Entry]\nType=Application\nName=Aegis\nExec="{dest}" %u\nIcon={icon}\nTerminal=false\nCategories=Network;WebBrowser;\nMimeType=x-scheme-handler/https;x-scheme-handler/http;\n',launcher,0o644)
+    replace(f'[Desktop Entry]\nType=Application\nName=Aevora\nExec="{dest}" %u\nIcon={icon}\nTerminal=false\nCategories=Network;WebBrowser;\nMimeType=x-scheme-handler/https;x-scheme-handler/http;\n',launcher,0o644)
     print('Installed',dest)
 if __name__=='__main__':install(Path(os.environ['APPIMAGE']),Path.home())
