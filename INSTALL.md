@@ -6,15 +6,15 @@
 
 Aevora replaces Aegis in place. Keep the existing installation and back up important data before upgrading. Linux retains the Aegis.AppImage path and aegis.desktop launcher ID. Windows retains the installation folder and Android retains org.aegis.preview. These names preserve access to existing data.
 
-## Try Aevora 1.0.0 RC10
+## Try Aevora 1.0.0 RC11
 
-Use the RC10 testing files supplied by the maintainer.
+Use the RC11 testing files supplied by the maintainer.
 
 | Platform | File |
 | --- | --- |
-| Windows x64 | Aevora-1.0.0-rc10-Windows-x64.exe |
-| Linux x86-64 | Aevora-1.0.0-rc10-x86_64.AppImage |
-| Android 9 or later | Aevora-1.0.0-rc10-Android.apk |
+| Windows x64 | Aevora-1.0.0-rc11-Windows-x64.exe |
+| Linux x86-64 | Aevora-1.0.0-rc11-x86_64.AppImage |
+| Android 9 or later | Aevora-1.0.0-rc11-Android.apk |
 
 **Testing release.** Windows Setup is unsigned. Daily GitHub notifications are enabled. Installation is manual. See [test results](TESTING.md) and [security notes](SECURITY.md) before installing.
 
@@ -37,9 +37,9 @@ Close Aevora. From a terminal run
 
 ~~~sh
 cd ~/Downloads
-sha256sum Aevora-1.0.0-rc10-x86_64.AppImage
-chmod +x Aevora-1.0.0-rc10-x86_64.AppImage
-./Aevora-1.0.0-rc10-x86_64.AppImage --install
+sha256sum Aevora-1.0.0-rc11-x86_64.AppImage
+chmod +x Aevora-1.0.0-rc11-x86_64.AppImage
+./Aevora-1.0.0-rc11-x86_64.AppImage --install
 ~/Applications/Aegis.AppImage
 ~~~
 
@@ -47,7 +47,7 @@ If FUSE is unavailable, put --appimage-extract-and-run before --install and use 
 
 ### Windows x64
 
-Close all Aevora windows. Check the file in PowerShell with Get-FileHash .\Aevora-1.0.0-rc10-Windows-x64.exe. Run Setup as your normal user. The old AevoraPreview installation path remains for upgrades. Start menu and desktop shortcuts now say Aevora Browser. Choose Default apps in Windows to assign web links. Remove via Installed apps or Uninstall Aevora Browser. Profile data is separate. Back up before downgrading.
+Close all Aevora windows. Check the file in PowerShell with Get-FileHash .\Aevora-1.0.0-rc11-Windows-x64.exe. Run Setup as your normal user. The old AevoraPreview installation path remains for upgrades. Start menu and desktop shortcuts now say Aevora Browser. Choose Default apps in Windows to assign web links. Remove via Installed apps or Uninstall Aevora Browser. Profile data is separate. Back up before downgrading.
 
 ### Android 9+
 

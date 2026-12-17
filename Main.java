@@ -152,9 +152,13 @@ public class Main extends Activity {
 
  volatile String aiRoot="";
  volatile boolean aiCompat;
+ boolean storageAllowed(String url){
+   return privacyChoice("cookieRule")!=2 && (keepSites() || (aiCompat&&!AiSites.root(url).isEmpty()) ||
+     (store.getBoolean("loginStorage",false)&&AiSites.loginOrigin(url)));
+ }
  void siteStorage(String url){
    aiRoot=AiSites.root(url);
-   boolean allow=privacyChoice("cookieRule")!=2 && (keepSites() || (aiCompat&&!aiRoot.isEmpty()));
+   boolean allow=storageAllowed(url);
    if(web.getSettings().getDomStorageEnabled()!=allow)web.getSettings().setDomStorageEnabled(allow);
  }
  void cookiePolicy(){
@@ -182,7 +186,7 @@ public class Main extends Activity {
  void about(){
    new AlertDialog.Builder(this).setIcon(getApplicationInfo().icon)
      .setTitle("Aevora Browser")
-     .setMessage("A New Era of Privacy\nVersion 1.0.0-rc10\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAevora application source is licensed under GNU GPL v3.")
+     .setMessage("A New Era of Privacy\nVersion 1.0.0-rc11\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAevora application source is licensed under GNU GPL v3.")
      .setNegativeButton("Updates",(d,i)->{android.content.SharedPreferences p=getSharedPreferences("release",0);new AlertDialog.Builder(this).setTitle("Browser updates").setMultiChoiceItems(new String[]{"Check GitHub for updates on launch"},new boolean[]{p.getBoolean("auto",true)},(box,j,on)->p.edit().putBoolean("auto",on).apply()).setPositiveButton("Check now",(box,j)->Release.check(this,true)).setNegativeButton("Close",null).show();})
      .setPositiveButton("Close",null)
      .setNeutralButton("Copyright and licenses",(d,i)->licenses()).show();
@@ -223,11 +227,15 @@ public class Main extends Activity {
    for(int i=0;i<keys.length;i++){
      checks[i]=new CheckBox(this);checks[i].setText(titles[i]);checks[i].setChecked(store.getBoolean(keys[i],true));box.addView(checks[i]);
    }
+   CheckBox previews=new CheckBox(this);previews.setText("Show page previews in tabs (memory only)");
+   previews.setChecked(store.getBoolean("tabPreview",true));box.addView(previews);
+   CheckBox loginStorage=new CheckBox(this);loginStorage.setText("Sign-in storage for GitHub, Google and Claude");
+   loginStorage.setChecked(store.getBoolean("loginStorage",false));box.addView(loginStorage);
    CheckBox ai=new CheckBox(this);
    ai.setText("ChatGPT and Claude compatibility");
    ai.setChecked(store.getBoolean("aiCompat",false));box.addView(ai);
    TextView aiHint=new TextView(this);
-   aiHint.setText("Allows site storage and selected service requests on these pages. Some analytics may load. Block all cookies still takes priority.");
+   aiHint.setText("Sign-in storage allows local site data until the next strict-mode launch. AI compatibility allows selected service requests. Some analytics may load. Block all cookies still takes priority.");
    box.addView(aiHint);
    TextView privacy=new TextView(this);privacy.setText("Privacy & cookies");box.addView(privacy);
    RadioGroup mode=options("privacyMode","Strict","Standard","Custom");
@@ -262,7 +270,8 @@ public class Main extends Activity {
      boolean persist=choice==1 || (choice==2 && keep.isChecked() && policy!=2);
      e.putInt("privacyMode",choice).putInt("cookieRule",policy).putBoolean("rememberSites",persist);
      boolean aiChanged=aiCompat!=ai.isChecked();
-     e.putBoolean("aiCompat",ai.isChecked());
+     e.putBoolean("aiCompat",ai.isChecked()).putBoolean("tabPreview",previews.isChecked()).putBoolean("loginStorage",loginStorage.isChecked());
+     if(!previews.isChecked())ui.previews.clear();
      e.apply();applyPrefs();dialog.dismiss();
      if(aiChanged&&!aiRoot.isEmpty())web.reload();
      Toast.makeText(this,"Saved. Reload for content changes.",0).show();
@@ -454,25 +463,27 @@ public class Main extends Activity {
    tabButton.setText(String.valueOf(tabs.size()));
    tabButton.setContentDescription("Tabs, "+tabs.size()+" open. Hold for new tab");
  }
- void showTabs(){
-   if(!ready||clearing)return;
-   String[] labels=new String[tabs.size()+1];
-   labels[0]="+   New tab";
-   ArrayList<WebView> snapshot=new ArrayList<>(tabs);
-   for(int i=0;i<snapshot.size();i++){
-     WebView w=snapshot.get(i);
-     String host=hostOf(w.getUrl()),title=w.getTitle();
-     if(title==null||title.startsWith("https://"))title="";
-     title=title.replaceAll("[\\p{Cntrl}\\p{Cf}]"," ");
-     labels[i+1]=(w==web?"✓  ":"")+(host.isEmpty()?"New tab":host)+(title.isEmpty()?"":"\n"+title.substring(0,Math.min(55,title.length())));
+ BrowserUI ui;
+ void showTabs(){if(ready&&!clearing)ui.switcher();}
+ void externalSite(){
+   String host=hostOf(web.getUrl());
+   if(host.equals("accounts.google.com")||host.isEmpty()){
+     Toast.makeText(this,"Return to the original site and try again.",1).show();return;
    }
-   new AlertDialog.Builder(this).setTitle("Tabs").setItems(labels,(d,i)->{
-     if(i==0)newTab(homepage());else selectTab(snapshot.get(i-1));
-   }).setNegativeButton("Done",null).setNeutralButton("Close current tab",(d,i)->closeTab(web)).show();
+   String origin="https://"+host+"/";
+   new AlertDialog.Builder(this).setTitle("Open "+host+" elsewhere?")
+   .setMessage("Only the site homepage will be sent. Sign in and continue in the other browser. Its cookies stay there.")
+   .setNegativeButton("Cancel",null).setPositiveButton("Choose browser",(d,i)->{
+     android.content.Intent open=new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(origin));
+     open.addCategory(android.content.Intent.CATEGORY_BROWSABLE);
+     android.content.Intent chooser=android.content.Intent.createChooser(open,"Choose another browser");
+     chooser.putExtra(android.content.Intent.EXTRA_EXCLUDE_COMPONENTS,new android.content.ComponentName[]{getComponentName()});
+     try{startActivity(chooser);}catch(android.content.ActivityNotFoundException e){Toast.makeText(this,"No other browser found",1).show();}
+   }).show();
  }
  void selectTab(WebView next){
    if(!tabs.contains(next)||web==next)return;
-   leaveVideo();closeFind();
+   ui.capture(web);leaveVideo();closeFind();
    web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(v=>v.pause())",null);
    web.onPause();web.setVisibility(View.GONE);
    web=next;loginEpoch++;hidePrompt=false;shownSite="";loginRow.setVisibility(View.GONE);
@@ -490,7 +501,7 @@ public class Main extends Activity {
    return next;
  }
  void disposeTab(WebView w){
-   tabs.remove(w);panel.removeView(w);
+   ui.previews.remove(w);tabs.remove(w);panel.removeView(w);
    w.stopLoading();w.setWebChromeClient(null);w.setWebViewClient(new WebViewClient());w.destroy();
  }
  void closeTab(WebView w){
@@ -500,7 +511,7 @@ public class Main extends Activity {
    disposeTab(w);updateTabs();
  }
  void configureStorage(WebView view,String url){
-   boolean allow=privacyChoice("cookieRule")!=2 && (keepSites() || (aiCompat&&!AiSites.root(url).isEmpty()));
+   boolean allow=storageAllowed(url);
    view.getSettings().setDomStorageEnabled(allow);
  }
  void configureTab(WebView view){
@@ -563,7 +574,7 @@ public class Main extends Activity {
      public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest req){return !safe(req.getUrl());}
      public void onPageStarted(WebView w,String url,android.graphics.Bitmap icon){
        if(!tabs.contains(w))return;
-       owner=hostOf(url);rootSite=AiSites.root(url);
+       ui.previews.remove(w);owner=hostOf(url);rootSite=AiSites.root(url);
        configureStorage(w,url);
        if(w!=web){videoFilter(w,url);return;}
        closeFind();currentHost=safe(Uri.parse(url))?Uri.parse(url).getHost().toLowerCase(Locale.ROOT):"";siteStorage(url);loginEpoch++;hidePrompt=false;shownSite="";loginRow.setVisibility(View.GONE);videoFilter(w,url);displayAddress(url);}
@@ -572,6 +583,7 @@ public class Main extends Activity {
        Uri uri=req.getUrl();String h=uri.getHost();
        if(!block || h==null || !"https".equalsIgnoreCase(uri.getScheme()))return null;
        if(!req.isForMainFrame() && !owner.isEmpty() && store.getBoolean("shieldOff:"+owner,false))return null;
+       if(!req.isForMainFrame()&&AiSites.loginAsset(owner,uri.toString()))return null;
        if(aiCompat&&!req.isForMainFrame()&&!rootSite.isEmpty()&&AiSites.allow(rootSite,uri.toString()))return null;
        h=h.toLowerCase(Locale.ROOT);
        String path=uri.getPath();
@@ -781,11 +793,11 @@ public class Main extends Activity {
      String line;while((line=r.readLine())!=null)hosts.add(line);
    }catch(IOException ex){finish();return;}
    LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
-   root.setBackgroundColor(0xff10212b);
+   ui=new BrowserUI(this);root.setBackgroundColor(BrowserUI.INK);
    root.setOnApplyWindowInsetsListener((v,i)->{
      v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
    LinearLayout top=new LinearLayout(this);root.addView(top);
-   button(top,"←",v->onBackPressed());
+   ui.address(top);
    bar=new EditText(this){
      boolean selectTap;
      float startX,startY;
@@ -815,9 +827,9 @@ public class Main extends Activity {
    bar.setSelectAllOnFocus(true);bar.setInputType(17);bar.setImeOptions(EditorInfo.IME_ACTION_GO);
    bar.setOnEditorActionListener((v,id,event)->{go();return true;});
    top.addView(bar,new LinearLayout.LayoutParams(0,dp(52),1));
-   button(top,"Go",v->go());
+   ui.finishBar(top);
    initFind(root);
-   tabButton=button(top,"1",v->showTabs());
+   tabButton=ui.icon("tabs","Tabs",v->showTabs());
    tabButton.setOnLongClickListener(v->{newTab(homepage());return true;});
    panel=new FrameLayout(this);
    root.addView(panel,new LinearLayout.LayoutParams(-1,0,1));
@@ -839,23 +851,13 @@ public class Main extends Activity {
    }catch(IOException ignored){}
    LinearLayout bottom=new LinearLayout(this);
    root.addView(bottom);bottom.setGravity(Gravity.CENTER_VERTICAL);
-   count=new TextView(this);count.setTextColor(0xff67e2c5);count.setText("  0 blocked");
-   android.graphics.drawable.Drawable shieldLogo=getDrawable(getApplicationInfo().icon);
-   shieldLogo.setBounds(0,0,dp(26),dp(26));
-   count.setCompoundDrawablesRelative(shieldLogo,null,null,null);
-   count.setGravity(Gravity.CENTER_VERTICAL);
-   count.setMinHeight(dp(48));count.setPadding(dp(8),0,0,0);
-   count.setTooltipText("Aevora Shield");
-   count.setOnClickListener(v->shield());count.setContentDescription("Aevora Shield");
-   bottom.addView(count,new LinearLayout.LayoutParams(0,-2,1));
-   button(bottom,"↻",v->web.reload());
-   button(bottom,"→",v->{if(web.canGoForward())web.goForward();});
-   button(bottom,"⌂",v->loadHome()).setContentDescription("Home");
-   Button starButton=button(bottom,"☆",v->saveLink(web.getUrl(),web.getTitle()));
-   starButton.setContentDescription("Save bookmark. Hold for Quick access");
-   starButton.setOnLongClickListener(v->{quickAccess();return true;});
-   button(bottom,"☰",v->new AlertDialog.Builder(this).setTitle("Aevora")
-     .setItems(new String[]{"New tab","Tabs","Bookmarks","Settings","Privacy and site data","About Aevora","Local sync","Server account and sync","Open in NewPipe","Passwords","Find on page","Saved Shield rules","Quick access"},(dlg,index)->{
+   count=new TextView(this);
+   ui.bottom(bottom,v->new AlertDialog.Builder(this).setTitle("Aevora")
+     .setItems(new String[]{"New tab","Tabs","Bookmarks","Settings","Privacy and site data","About Aevora","Local sync","Server account and sync","Open in NewPipe","Passwords","Find on page","Saved Shield rules","Quick access","Save bookmark","Forward","Back","Open site in another browser"},(dlg,index)->{
+       if(index==13){saveLink(web.getUrl(),web.getTitle());return;}
+       if(index==14){if(web.canGoForward())web.goForward();return;}
+       if(index==15){onBackPressed();return;}
+       if(index==16){externalSite();return;}
        if(index==0){newTab(homepage());return;}if(index==1){showTabs();return;}index-=2;
        if(index==0)bookmarks();
        else if(index==1)settings();
@@ -879,7 +881,7 @@ public class Main extends Activity {
          if(!isFinishing() && !isDestroyed())recreate();
        });
     }).show()).show();
-     }).show()).setContentDescription("Menu");
+     }).show());
    applyPrefs();
    try(BufferedReader r=new BufferedReader(new InputStreamReader(getAssets().open("youtube.js"),"UTF-8"))){
      StringBuilder script=new StringBuilder();String line;

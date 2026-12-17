@@ -5,11 +5,11 @@
 Aegis is now Aevora. Install over your current copy to keep your profile.
 <p align="center">Private sessions, a compact toolbar and protection you can adjust for each site.</p>
 
-<p align="center"><strong>Public preview · 1.0.0 RC10</strong></p>
+<p align="center"><strong>Public preview · 1.0.0 RC11</strong></p>
 <p align="center">
-<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc10/Aevora-1.0.0-rc10-Windows-x64.exe"><img src="docs/windows.svg" alt="Download Windows x64"></a>
-<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc10/Aevora-1.0.0-rc10-x86_64.AppImage"><img src="docs/linux.svg" alt="Download Linux x86-64"></a>
-<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc10/Aevora-1.0.0-rc10-Android.apk"><img src="docs/android.svg" alt="Download Android 9+"></a>
+<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc11/Aevora-1.0.0-rc11-Windows-x64.exe"><img src="docs/windows.svg" alt="Download Windows x64"></a>
+<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc11/Aevora-1.0.0-rc11-x86_64.AppImage"><img src="docs/linux.svg" alt="Download Linux x86-64"></a>
+<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc11/Aevora-1.0.0-rc11-Android.apk"><img src="docs/android.svg" alt="Download Android 9+"></a>
 </p>
 <p align="center"><a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases">All releases and checksums</a> · <a href="SECURITY.md">Security</a> · <a href="TESTING.md">Testing</a></p>
 
@@ -17,7 +17,7 @@ Aegis is now Aevora. Install over your current copy to keep your profile.
 
 ## RC10 highlights
 
-Improved YouTube filtering on all three platforms. Android now supports multiple tabs. [RC10 source archive](https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc10/Aevora-1.0.0-rc10-Source.zip)
+Improved YouTube filtering on all three platforms. Android now supports multiple tabs. [RC10 source archive](https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc11/Aevora-1.0.0-rc11-Source.zip)
 
 ![Aevora desktop showing a local sample travel journal](docs/browser.png)
 
@@ -79,6 +79,6 @@ Aevora includes a built-in torrent client for magnet links and torrent files. No
 - Filter additional third-party tracking requests while retaining site controls.
 - Allow canvas reading on selected Google Docs, Sheets, Slides and Drive pages on desktop. Test results cover local examples.
 
-[RC10 installation](INSTALL.md) · [Build from source](BUILD.md) · [Release signing](RELEASING.md) · [Contribute](CONTRIBUTING.md)
+[RC11 installation](INSTALL.md) · [Build from source](BUILD.md) · [Release signing](RELEASING.md) · [Contribute](CONTRIBUTING.md)
 
 Created by Randall Coulter · © 2026 Randall Coulter

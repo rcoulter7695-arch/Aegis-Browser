@@ -13,7 +13,7 @@ class TabTest {
   void setWebChromeClient(Object o){}void setWebViewClient(Object o){}void stopLoading(){}
   void destroy(){dead=true;}void requestFocus(){}void loadUrl(String u){url=u;}String getUrl(){return url;}
  }
- ArrayList<WebView> tabs=new ArrayList<>();WebView web;
+ class UI {java.util.Map<WebView,Object> previews=new java.util.HashMap<>(); void capture(WebView w){}} UI ui=new UI(); ArrayList<WebView> tabs=new ArrayList<>();WebView web;
  class Panel{void removeView(WebView w){}}
  Panel panel=new Panel();View loginRow=new View(),bar=new View();
  boolean ready=true,clearing,hidePrompt;int loginEpoch;String shownSite,currentHost,address;

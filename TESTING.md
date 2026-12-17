@@ -1,3 +1,7 @@
+# RC11 local checks
+
+Linux self-test and 20 offscreen suites passed. github_test.py uses local fixtures to verify window.opener messaging and captures a POST before blocking the network request. Windows archive and packaged script checks passed. APK certificate matches RC10. Android tab lifecycle and sign-in origin tests used local fixtures. Live accounts, Android rendering and native Windows testing remain pending.
+
 # RC10 · Aevora
 
 Linux AppImage self-test and 19 offscreen suites passed, including simulated YouTube, Gmail, VendorSuite, downloads, password, cookie, upgrade notification and uninstall checks. A separate temporary HOME installation replaced the old executable and preserved a settings marker. Windows archive integrity and staged source comparison passed. Android certificate matched RC9. Node video and simulated tab tests passed. Live account, real profile migration, native Windows and Android testing remain outstanding.
