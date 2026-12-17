@@ -9,7 +9,7 @@ import java.util.Base64;
 import java.nio.charset.StandardCharsets;
 
 final class Release {
- static final int BUILD=27, SAVE=8301;
+ static final int BUILD=28, SAVE=8301;
  static byte[] read(InputStream in,int limit)throws Exception{
    try(InputStream source=in;ByteArrayOutputStream out=new ByteArrayOutputStream()){
      byte[] b=new byte[8192];int n;

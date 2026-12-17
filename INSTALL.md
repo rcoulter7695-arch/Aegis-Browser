@@ -4,15 +4,15 @@
 
 ![Aegis desktop toolbar with an active download](toolbar.png)
 
-## Try Aegis 1.0.0 RC8
+## Try Aegis 1.0.0 RC9
 
-Use the RC8 testing files supplied by the maintainer. These are pending publication.
+Use the RC9 testing files supplied by the maintainer. These are pending publication.
 
 | Platform | File |
 | --- | --- |
-| Windows x64 | Aegis-1.0.0-rc8-Windows-x64.exe |
-| Linux x86-64 | Aegis-1.0.0-rc8-x86_64.AppImage |
-| Android 9 or later | Aegis-1.0.0-rc8-Android.apk |
+| Windows x64 | Aegis-1.0.0-rc9-Windows-x64.exe |
+| Linux x86-64 | Aegis-1.0.0-rc9-x86_64.AppImage |
+| Android 9 or later | Aegis-1.0.0-rc9-Android.apk |
 
 **Testing release.** Windows Setup is unsigned. Daily GitHub notifications are enabled. Installation is manual. See [test results](TESTING.md) and [security notes](SECURITY.md) before installing.
 
@@ -35,9 +35,9 @@ Close Aegis. From a terminal run
 
 ~~~sh
 cd ~/Downloads
-sha256sum Aegis-1.0.0-rc8-x86_64.AppImage
-chmod +x Aegis-1.0.0-rc8-x86_64.AppImage
-./Aegis-1.0.0-rc8-x86_64.AppImage --install
+sha256sum Aegis-1.0.0-rc9-x86_64.AppImage
+chmod +x Aegis-1.0.0-rc9-x86_64.AppImage
+./Aegis-1.0.0-rc9-x86_64.AppImage --install
 ~/Applications/Aegis.AppImage
 ~~~
 
@@ -45,7 +45,7 @@ If FUSE is unavailable, put --appimage-extract-and-run before --install and use 
 
 ### Windows x64
 
-Close all Aegis windows. Check the file in PowerShell with Get-FileHash .\Aegis-1.0.0-rc8-Windows-x64.exe. Run Setup as your normal user. The old AegisPreview installation path remains for upgrades. Start menu and desktop shortcuts now say Aegis Browser. Choose Default apps in Windows to assign web links. Remove via Installed apps or Uninstall Aegis Browser. Profile data is separate. Back up before downgrading.
+Close all Aegis windows. Check the file in PowerShell with Get-FileHash .\Aegis-1.0.0-rc9-Windows-x64.exe. Run Setup as your normal user. The old AegisPreview installation path remains for upgrades. Start menu and desktop shortcuts now say Aegis Browser. Choose Default apps in Windows to assign web links. Remove via Installed apps or Uninstall Aegis Browser. Profile data is separate. Back up before downgrading.
 
 ### Android 9+
 

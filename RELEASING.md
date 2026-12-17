@@ -1,6 +1,6 @@
 # Local release signing and GitHub publishing
 
-RC8 ships with the repository name alone. It checks GitHub for stable releases on launch at most daily and offers a link. No package is fetched automatically. To turn on signed downloads, configure the key below and distribute a new trusted build. Keep the Android app signing key separate. For a notification-only stable build, change the desktop version comparison to strict greater-than and skip v1.0.0 on Android to avoid notifying users about their installed version.
+RC9 ships with the repository name alone. It checks GitHub for stable releases on launch at most daily and offers a link. No package is fetched automatically. To turn on signed downloads, configure the key below and distribute a new trusted build. Keep the Android app signing key separate. For a notification-only stable build, change the desktop version comparison to strict greater-than and skip v1.0.0 on Android to avoid notifying users about their installed version.
 
 RC7 ships with empty channel.txt files. It makes no release checks and needs one manual upgrade to a trusted channel-enabled build. Anyone with write access to the signing key can authorize an update. Keep it offline and separate from the Android keystore and Windows certificate.
 
@@ -21,11 +21,11 @@ Back up the encrypted key and passphrase separately. Record the public fingerpri
 
 ## Prepare stable 1.0.0 after testing
 
-1. Set desktop BUILD and Android Release.BUILD to 28 and Android versionCode to 28. Update About screens, tests, manifest, installer metadata and output names to 1.0.0. Increase the integer on every release. Keep the same Android package ID and signing identity. Rebuild using BUILD.md.
+1. Set desktop BUILD and Android Release.BUILD to 29 and Android versionCode to 29. Update About screens, tests, manifest, installer metadata and output names to 1.0.0. Increase the integer on every release. Keep the same Android package ID and signing identity. Rebuild using BUILD.md.
 2. Finish any Windows code signing and Android signing before hashing. Place the final Aegis-1.0.0-x86_64.AppImage, Aegis-1.0.0-Windows-x64.exe and Aegis-1.0.0-Android.apk in dist. Recheck all three binaries on devices. Run
 
 ~~~sh
-python3 publish.py sign "$KEY" dist 1.0.0 28
+python3 publish.py sign "$KEY" dist 1.0.0 29
 (cd dist && sha256sum Aegis-* aegis.feed > SHA256SUMS.txt)
 ~~~
 

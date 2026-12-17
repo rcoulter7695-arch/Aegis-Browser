@@ -2,15 +2,19 @@
 <h1 align="center">Aegis Browser</h1>
 <p align="center">Private sessions, a compact toolbar and protection you can adjust for each site.</p>
 
-<p align="center"><strong>Public preview · 1.0.0 RC8</strong></p>
+<p align="center"><strong>Public preview · 1.0.0 RC9</strong></p>
 <p align="center">
-<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc8/Aegis-1.0.0-rc8-Windows-x64.exe"><img src="docs/windows.svg" alt="Download Windows x64"></a>
-<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc8/Aegis-1.0.0-rc8-x86_64.AppImage"><img src="docs/linux.svg" alt="Download Linux x86-64"></a>
-<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc8/Aegis-1.0.0-rc8-Android.apk"><img src="docs/android.svg" alt="Download Android 9+"></a>
+<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc9-android/Aegis-1.0.0-rc9-Windows-x64.exe"><img src="docs/windows.svg" alt="Download Windows x64"></a>
+<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc9-android/Aegis-1.0.0-rc9-x86_64.AppImage"><img src="docs/linux.svg" alt="Download Linux x86-64"></a>
+<a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc9-android/Aegis-1.0.0-rc9-Android.apk"><img src="docs/android.svg" alt="Download Android 9+"></a>
 </p>
 <p align="center"><a href="https://github.com/rcoulter7695-arch/Aegis-Browser/releases">All releases and checksums</a> · <a href="SECURITY.md">Security</a> · <a href="TESTING.md">Testing</a></p>
 
-**Testing builds.** Windows Setup is unsigned. Check the SHA-256 digest against the file on the same release page. RC8 is available for public testing.
+**Testing builds.** Windows Setup is unsigned. Check the SHA-256 digest against the file on the same release page. 
+
+## RC9 highlights
+
+Improved YouTube filtering on all three platforms. Android now supports multiple tabs. [RC9 source archive](https://github.com/rcoulter7695-arch/Aegis-Browser/releases/download/v1.0.0-rc9-android/Aegis-1.0.0-rc9-Source.zip)
 
 ![Aegis desktop showing a local sample travel journal](docs/browser.png)
 
@@ -66,12 +70,12 @@ Aegis includes a built-in torrent client for magnet links and torrent files. No 
 
 <img src="docs/quick.png" width="540" alt="Aegis desktop Quick access editor with example bookmarks">
 
-## What's changing in RC8?
+## What's changing in RC9?
 
 - Get a notification when a stable version appears on GitHub. Turn off launch checks in desktop Settings or Android About → Updates.
 - Filter additional third-party tracking requests while retaining site controls.
 - Allow canvas reading on selected Google Docs, Sheets, Slides and Drive pages on desktop. Test results cover local examples.
 
-[RC8 installation](INSTALL.md) · [Build from source](BUILD.md) · [Release signing](RELEASING.md) · [Contribute](CONTRIBUTING.md)
+[RC9 installation](INSTALL.md) · [Build from source](BUILD.md) · [Release signing](RELEASING.md) · [Contribute](CONTRIBUTING.md)
 
 Created by Randall Coulter · © 2026 Randall Coulter

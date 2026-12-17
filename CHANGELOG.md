@@ -1,3 +1,7 @@
+# RC9 · Desktop and Android
+
+Shared YouTube filtering covers nested player metadata, more eligible skip buttons and promoted cards. Android adds tabs and gesture-opened windows. Desktop retains its existing tabs. The Windows installer is unsigned. This is a test release.
+
 # 1.0.0 RC8 · Testing only
 
 Daily GitHub stable-release alerts, 13 additional third-party filter domains and desktop canvas access on selected Google document pages. Windows Setup is unsigned. Installation is manual. Read TESTING.md for limits.
