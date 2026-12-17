@@ -9,7 +9,7 @@ import java.util.Base64;
 import java.nio.charset.StandardCharsets;
 
 final class Release {
- static final int BUILD=28, SAVE=8301;
+ static final int BUILD=29, SAVE=8301;
  static byte[] read(InputStream in,int limit)throws Exception{
    try(InputStream source=in;ByteArrayOutputStream out=new ByteArrayOutputStream()){
      byte[] b=new byte[8192];int n;
@@ -72,7 +72,7 @@ final class Release {
          if(tag.startsWith("v0.")){if(manual)toast(a,"No newer stable release.");return;}
          a.runOnUiThread(()->{
            if(a.isFinishing()||a.isDestroyed())return;
-           new AlertDialog.Builder(a).setTitle("Aegis "+tag+" available").setMessage("View this release on GitHub?")
+           new AlertDialog.Builder(a).setTitle("Aevora "+tag+" available").setMessage("View this release on GitHub?")
             .setNegativeButton("Later",null).setPositiveButton("View release",(d,i)->{
              try{a.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(base+"tag/"+tag)));}
              catch(ActivityNotFoundException e){toast(a,"Open GitHub Releases in your browser.");}
@@ -83,14 +83,14 @@ final class Release {
        String[] info=verify(fetch(base+"latest/download/aegis.feed",8192),fields[1],Math.max(BUILD,p.getInt("floor",BUILD)));
        int code=Integer.parseInt(info[1]);
        if(code<=BUILD){if(manual)toast(a,"No newer stable build.");return;}
-       String name="Aegis-"+info[2]+"-Android.apk";
+       String name="Aevora-"+info[2]+"-Android.apk";
        byte[] apk=fetch(base+"download/v"+info[2]+"/"+name,16*1024*1024);
        String hash=String.format(java.util.Locale.ROOT,"%064x",new java.math.BigInteger(1,MessageDigest.getInstance("SHA-256").digest(apk)));
        if(!hash.equals(info[6]))throw new SecurityException();
        p.edit().putInt("floor",code).apply();
        a.runOnUiThread(()->{
          if(a.isFinishing()||a.isDestroyed())return;
-         new AlertDialog.Builder(a).setTitle("Verified Aegis "+info[2]).setMessage("Save the APK, then open it to approve installation.")
+         new AlertDialog.Builder(a).setTitle("Verified Aevora "+info[2]).setMessage("Save the APK, then open it to approve installation.")
           .setNegativeButton("Later",null).setPositiveButton("Save",(d,i)->{
              ((Main)a).pendingUpdate=apk;
              try{a.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/vnd.android.package-archive").putExtra(Intent.EXTRA_TITLE,name),SAVE);}

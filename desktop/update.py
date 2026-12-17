@@ -31,4 +31,4 @@ def refresh():
 
 if __name__=="__main__":
     refresh()
-    print('Filters ready. Restart Aegis to activate.')
+    print('Filters ready. Restart Aevora to activate.')

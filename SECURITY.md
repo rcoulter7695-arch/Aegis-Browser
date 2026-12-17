@@ -8,11 +8,11 @@ While an HTTPS mail.google.com page on port 443 under /mail/ shows projector=1 i
 
 # Desktop RC5 compatibility exception
 
-Aegis allows canvas readback in pages for https://vendorsuite.drhorton.com on port 443 and their generated document popups. This page-level setting can also benefit embedded scripts and frames, increasing fingerprinting exposure there. It does not change the global profile default.
+Aevora allows canvas readback in pages for https://vendorsuite.drhorton.com on port 443 and their generated document popups. This page-level setting can also benefit embedded scripts and frames, increasing fingerprinting exposure there. It does not change the global profile default.
 
 # Security review • RC2
 
-This is a focused source review and test report. Aegis has not had an independent audit. Keep an established updated browser for sensitive accounts during testing.
+This is a focused source review and test report. Aevora has not had an independent audit. Keep an established updated browser for sensitive accounts during testing.
 
 ## Reporting
 

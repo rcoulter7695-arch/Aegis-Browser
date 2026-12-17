@@ -294,7 +294,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
     pair_event=pyqtSignal(object)
     def __init__(self,external=None):
         super().__init__()
-        self.setWindowTitle('Aegis  •  Private session')
+        self.setWindowTitle('Aevora  •  Private session')
         available=self.screen().availableGeometry()
         self.resize(min(1220,int(available.width()*.9)),min(780,int(available.height()*.88)))
         self.restore_maximized=True
@@ -323,7 +323,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         self.keep_sites=self.prefs.value('remember',False,type=bool)
         self.profile=QWebEngineProfile('AegisSaved',self) if self.keep_sites else QWebEngineProfile(self)
         if self.keep_sites:
-            self.setWindowTitle('Aegis  •  Saved session')
+            self.setWindowTitle('Aevora  •  Saved session')
             self.profile.setPersistentCookiesPolicy(QWebEngineProfile.PersistentCookiesPolicy.AllowPersistentCookies)
         else:
             self.profile.setPersistentCookiesPolicy(QWebEngineProfile.PersistentCookiesPolicy.NoPersistentCookies)
@@ -386,9 +386,9 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         from PyQt6.QtCore import QSize
         self.badge=QPushButton(icon,'0')
         self.badge.setIconSize(QSize(21,21))
-        self.badge.setAccessibleName('Aegis Shield')
+        self.badge.setAccessibleName('Aevora Shield')
         self.badge.clicked.connect(self.shield_dialog)
-        self.badge.setToolTip('Aegis Shield • Ctrl+Shift+S • Session total including insecure requests')
+        self.badge.setToolTip('Aevora Shield • Ctrl+Shift+S • Session total including insecure requests')
         bar.insertWidget(bar.actions()[bar.actions().index(next(a for a in bar.actions() if bar.widgetForAction(a)==self.address))+1],self.badge)
         self.stats={}
         self.guard.detail.connect(self.record)
@@ -445,7 +445,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         return data
     def cloud_dialog(self):
         d=QDialog(self)
-        d.setWindowTitle('Aegis • Account and sync')
+        d.setWindowTitle('Aevora • Account and sync')
         d.resize(520,360)
         form=QFormLayout(d)
         form.addRow(QLabel(self.cloud_state))
@@ -609,7 +609,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             self.prefs.sync()
             self.apply_settings()
             if remember.isChecked()==self.profile.isOffTheRecord():
-                QMessageBox.information(d,'Restart required','Close Aegis completely and reopen it before signing in. The storage change takes effect on restart.')
+                QMessageBox.information(d,'Restart required','Close Aevora completely and reopen it before signing in. The storage change takes effect on restart.')
             d.accept()
         ok.accepted.connect(save)
         ok.rejected.connect(d.reject)
@@ -664,7 +664,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         d.setWindowTitle('Import bookmarks')
         d.resize(570,410)
         layout=QVBoxLayout(d)
-        layout.addWidget(QLabel('Choose profiles to copy bookmarks into Aegis.'))
+        layout.addWidget(QLabel('Choose profiles to copy bookmarks into Aevora.'))
         items=QListWidget()
         layout.addWidget(items)
         selected=set(json.loads(self.prefs.value('import_sources','[]')))
@@ -722,25 +722,25 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             if sys.getwindowsversion().build>=22000:uri+='?registeredAppUser=Aegis'
             os.startfile(uri)
         except OSError:
-            QMessageBox.information(self,'Default browser','Open Windows Settings → Apps → Default apps. Select Aegis for HTTP and HTTPS.')
+            QMessageBox.information(self,'Default browser','Open Windows Settings → Apps → Default apps. Select Aevora for HTTP and HTTPS.')
     def about(self):
         from PyQt6.QtWidgets import QTextBrowser
         from pathlib import Path
         d=QDialog(self)
-        d.setWindowTitle('About Aegis')
+        d.setWindowTitle('About Aevora')
         d.resize(490,440)
         layout=QVBoxLayout(d)
         layout.setContentsMargins(26,24,26,22)
         logo=QLabel()
         logo.setPixmap(self.windowIcon().pixmap(80,80))
         layout.addWidget(logo,0,Qt.AlignmentFlag.AlignCenter)
-        for text,size,color in [('Aegis Browser',26,'#ffffff'),('1.0.0 RC9',13,'#67e2c5'),
+        for text,size,color in [('Aevora Browser',26,'#ffffff'),('A New Era of Privacy',15,'#67e2c5'),('1.0.0 RC10',13,'#67e2c5'),
                                 ('Created by Randall Coulter',18,'#ffffff'),('© 2026 Randall Coulter',14,'#b8cdd5')]:
             line=QLabel(text)
             line.setAlignment(Qt.AlignmentFlag.AlignCenter)
             line.setStyleSheet(f'color:{color};font-size:{size}px;padding:3px')
             layout.addWidget(line)
-        info=QLabel('Aegis uses Qt WebEngine and EasyList and EasyPrivacy filters.\nThe application source is licensed under GNU GPL v3.')
+        info=QLabel('Aevora uses Qt WebEngine and EasyList and EasyPrivacy filters.\nThe application source is licensed under GNU GPL v3.')
         info.setAlignment(Qt.AlignmentFlag.AlignCenter)
         info.setStyleSheet('color:#c6d5df;font:13px sans-serif;padding:10px')
         layout.addWidget(info)
@@ -840,8 +840,8 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         from PyQt6.QtCore import QFile
         import shlex
         target=Path(os.environ.get('APPIMAGE',''))
-        if not (target.is_absolute() and target.is_file() and target.name.lower().startswith('aegis') and target.suffix.lower()=='.appimage'):
-            QMessageBox.information(self,'Uninstall Aegis','Open the Aegis AppImage directly to use this option.')
+        if not (target.is_absolute() and target.is_file() and target.name.lower().startswith(('aegis','aevora')) and target.suffix.lower()=='.appimage'):
+            QMessageBox.information(self,'Uninstall Aevora','Open the Aevora AppImage directly to use this option.')
             return
         paths=[target]
         share=Path(os.environ.get('XDG_DATA_HOME') or Path.home()/'.local/share')
@@ -855,21 +855,21 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
                     if icon.is_file() and not icon.is_symlink() and icon.read_bytes()==Path(__file__).with_name('aegis.png').read_bytes():paths.append(icon)
             except (StopIteration,IndexError,ValueError,OSError):pass
         box=QMessageBox(self)
-        box.setWindowTitle('Uninstall Aegis')
+        box.setWindowTitle('Uninstall Aevora')
         box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setText('Close Aegis and move these files to Trash?\n\n'+'\n'.join(map(str,paths))+'\n\nBookmarks, settings, cookies and the password vault will remain on this computer.')
+        box.setText('Close Aevora and move these files to Trash?\n\n'+'\n'.join(map(str,paths))+'\n\nBookmarks, settings, cookies and the password vault will remain on this computer.')
         box.setStandardButtons(QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(QMessageBox.StandardButton.Cancel)
         if box.exec()!=QMessageBox.StandardButton.Yes:return
         for path in paths:
             if not QFile.moveToTrash(str(path))[0]:
-                QMessageBox.warning(self,'Uninstall Aegis','Could not move this file to Trash. Check permissions.\n'+str(path))
+                QMessageBox.warning(self,'Uninstall Aevora','Could not move this file to Trash. Check permissions.\n'+str(path))
                 if path==target:return
         QApplication.closeAllWindows()
 
     def settings_dialog(self):
         d=QDialog(self)
-        d.setWindowTitle('Aegis settings')
+        d.setWindowTitle('Aevora settings')
         from PyQt6.QtWidgets import QScrollArea,QWidget,QFrame,QLayout
         from PyQt6.QtCore import QTimer
         class ZoomBox(QSpinBox):
@@ -935,7 +935,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         startup_window.setObjectName('startupWindow')
         startup_window.addItems(['Full screen','Maximized','Windowed'])
         startup_window.setCurrentText(self.prefs.value('startupWindow','Maximized'))
-        form.addRow('Open Aegis in',startup_window)
+        form.addRow('Open Aevora in',startup_window)
         form.addRow(QLabel('Applies on next launch. Press F11 to toggle full screen.'))
         form.addRow('Page zoom',zoom)
         theme=StartupBox();theme.addItems(['Dark','Light','System'])
@@ -985,14 +985,14 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         imp.clicked.connect(self.import_dialog)
         form.addRow('',imp)
         if sys.platform.startswith('linux'):
-            default=QPushButton('Make Aegis my default browser…')
+            default=QPushButton('Make Aevora my default browser…')
             default.clicked.connect(self.linux_default)
             form.addRow('',default)
         if os.name=='nt':
-            default=QPushButton('Make Aegis my default browser…')
+            default=QPushButton('Make Aevora my default browser…')
             default.clicked.connect(self.default_browser)
             form.addRow('',default)
-            form.addRow('',QLabel('Choose Aegis for HTTP and HTTPS in Windows.'))
+            form.addRow('',QLabel('Choose Aevora for HTTP and HTTPS in Windows.'))
         import release_check
         checks=QCheckBox('Notify me of stable releases via GitHub' if len(release_check.CHANNEL)==1 else 'Automatically download verified browser updates')
         checks.setChecked(bool(release_check.CHANNEL) and self.prefs.value('autoRelease',True,type=bool))
@@ -1002,10 +1002,10 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         btn=QPushButton('Check for browser updates…')
         btn.clicked.connect(lambda:release_check.start(self,True))
         form.addRow('',btn)
-        about=QPushButton('About Aegis')
+        about=QPushButton('About Aevora')
         about.clicked.connect(self.about)
         if sys.platform.startswith('linux') and os.environ.get('APPIMAGE'):
-            remove_app=QPushButton('Uninstall Aegis…')
+            remove_app=QPushButton('Uninstall Aevora…')
             remove_app.setAutoDefault(False)
             remove_app.clicked.connect(lambda:(d.reject(),self.uninstall_appimage()))
             form.addRow('',remove_app)
@@ -1083,7 +1083,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         if hasattr(self,'video_script'):scripts.remove(self.video_script)
         if self.guard.enabled and self.guard.youtube:
             script=QWebEngineScript()
-            script.setName('Aegis YouTube filter')
+            script.setName('Aevora YouTube filter')
             script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
             script.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
             script.setRunsOnSubFrames(True)
@@ -1297,6 +1297,7 @@ if __name__=='__main__':
     if (hasattr(os,"geteuid") and os.geteuid()==0) or os.getenv('QTWEBENGINE_DISABLE_SANDBOX') or '--no-sandbox' in os.getenv('QTWEBENGINE_CHROMIUM_FLAGS',''):
         sys.exit('Use a regular account with sandboxing enabled.')
     app=QApplication(['Aegis'])
+    app.setApplicationDisplayName('Aevora Browser')
     from importer import web_url
     external=None
     if len(sys.argv)>1:

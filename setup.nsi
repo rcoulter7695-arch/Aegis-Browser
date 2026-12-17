@@ -1,13 +1,13 @@
 Unicode True
-Name "Aegis Browser"
-VIProductVersion "1.0.0.9"
-VIAddVersionKey "ProductName" "Aegis Browser"
-VIAddVersionKey "FileDescription" "Aegis Browser Setup"
-VIAddVersionKey "FileVersion" "1.0.0-rc9"
+Name "Aevora Browser"
+VIProductVersion "1.0.0.10"
+VIAddVersionKey "ProductName" "Aevora Browser"
+VIAddVersionKey "FileDescription" "Aevora Browser Setup"
+VIAddVersionKey "FileVersion" "1.0.0-rc10"
 VIAddVersionKey "LegalCopyright" "© 2026 Randall Coulter"
 VIAddVersionKey "CompanyName" "Randall Coulter"
 Icon "win\aegis.ico"
-OutFile "../v108/Aegis-1.0.0-rc9-Windows-x64.exe"
+OutFile "../v109/Aevora-1.0.0-rc10-Windows-x64.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\AegisPreview"
 SetCompressor zlib
@@ -25,15 +25,15 @@ IfErrors busy
 Rename "$INSTDIR\pythonw.aegis-old" "$INSTDIR\pythonw.exe"
 IfErrors busy ready
 busy:
-MessageBox MB_OK|MB_ICONEXCLAMATION "Close Aegis and restart Setup. Check folder permissions if this persists."
+MessageBox MB_OK|MB_ICONEXCLAMATION "Close Aevora and restart Setup. Check folder permissions if this persists."
 Abort
 ready:
 SetOutPath "$INSTDIR"
 File /r "win\*"
 WriteUninstaller "$INSTDIR\Uninstall.exe"
 !include "register.nsh"
-WriteRegStr HKCU "${ARP}" "DisplayName" "Aegis Browser"
-WriteRegStr HKCU "${ARP}" "DisplayVersion" "1.0.0-rc9"
+WriteRegStr HKCU "${ARP}" "DisplayName" "Aevora Browser"
+WriteRegStr HKCU "${ARP}" "DisplayVersion" "1.0.0-rc10"
 WriteRegStr HKCU "${ARP}" "Publisher" "Randall Coulter"
 WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\aegis.ico"
 WriteRegStr HKCU "${ARP}" "InstallLocation" "$INSTDIR"
@@ -41,12 +41,15 @@ WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 WriteRegDWORD HKCU "${ARP}" "NoModify" 1
 WriteRegDWORD HKCU "${ARP}" "NoRepair" 1
 
+Delete "$DESKTOP\Aegis Browser.lnk"
+Delete "$SMPROGRAMS\Aegis Browser.lnk"
+Delete "$SMPROGRAMS\Uninstall Aegis Browser.lnk"
 Delete "$DESKTOP\Aegis Preview.lnk"
 Delete "$SMPROGRAMS\Aegis Preview.lnk"
 Delete "$SMPROGRAMS\Uninstall Aegis Preview.lnk"
-CreateShortcut "$DESKTOP\Aegis Browser.lnk" "$INSTDIR\pythonw.exe" '"$INSTDIR\start.py"' "$INSTDIR\aegis.ico"
-CreateShortcut "$SMPROGRAMS\Aegis Browser.lnk" "$INSTDIR\pythonw.exe" '"$INSTDIR\start.py"' "$INSTDIR\aegis.ico"
-CreateShortcut "$SMPROGRAMS\Uninstall Aegis Browser.lnk" "$INSTDIR\Uninstall.exe"
+CreateShortcut "$DESKTOP\Aevora Browser.lnk" "$INSTDIR\pythonw.exe" '"$INSTDIR\start.py"' "$INSTDIR\aegis.ico"
+CreateShortcut "$SMPROGRAMS\Aevora Browser.lnk" "$INSTDIR\pythonw.exe" '"$INSTDIR\start.py"' "$INSTDIR\aegis.ico"
+CreateShortcut "$SMPROGRAMS\Uninstall Aevora Browser.lnk" "$INSTDIR\Uninstall.exe"
 SectionEnd
 Section "Uninstall"
 SetOutPath "$TEMP"
@@ -55,18 +58,21 @@ IfFileExists "$INSTDIR\pythonw.exe" 0 removed
 ClearErrors
 Delete "$INSTDIR\pythonw.exe"
 IfErrors 0 removed
-MessageBox MB_OK|MB_ICONEXCLAMATION "Close Aegis Browser and retry uninstall."
+MessageBox MB_OK|MB_ICONEXCLAMATION "Close Aevora Browser and retry uninstall."
 SetErrorLevel 1
 Abort
 removed:
+Delete "$DESKTOP\Aegis Browser.lnk"
+Delete "$SMPROGRAMS\Aegis Browser.lnk"
+Delete "$SMPROGRAMS\Uninstall Aegis Browser.lnk"
 Delete "$DESKTOP\Aegis Preview.lnk"
 Delete "$SMPROGRAMS\Aegis Preview.lnk"
 Delete "$SMPROGRAMS\Uninstall Aegis Preview.lnk"
 !include "unregister.nsh"
 DeleteRegKey HKCU "${ARP}"
-Delete "$DESKTOP\Aegis Browser.lnk"
-Delete "$SMPROGRAMS\Aegis Browser.lnk"
-Delete "$SMPROGRAMS\Uninstall Aegis Browser.lnk"
+Delete "$DESKTOP\Aevora Browser.lnk"
+Delete "$SMPROGRAMS\Aevora Browser.lnk"
+Delete "$SMPROGRAMS\Uninstall Aevora Browser.lnk"
 !include "files.nsh"
 Delete "$INSTDIR\Uninstall.exe"
 RMDir "$INSTDIR"

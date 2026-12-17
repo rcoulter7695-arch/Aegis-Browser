@@ -25,7 +25,7 @@ def dpapi(data,protect):
 
 def service(action,ident,value=None):
     args=['/usr/bin/secret-tool',action]
-    if action=='store':args+=['--label=Aegis autofill']
+    if action=='store':args+=['--label=Aevora autofill']
     args+=['application','aegis-browser','autofill-id',ident.hex()]
     try:
         r=subprocess.run(args,input=value or b'',capture_output=True,timeout=12,check=True)

@@ -9,7 +9,7 @@ import javax.crypto.*;
 import javax.crypto.spec.SecretKeySpec;
 public final class Local extends Vault {
  static byte[] raw(String code)throws Failure{
-   if(!code.matches("AEGIS1:[0-9.]{7,15}:[a-f0-9]{64}"))throw new Failure("Invalid Aegis code");
+   if(!code.matches("AEGIS1:[0-9.]{7,15}:[a-f0-9]{64}"))throw new Failure("Invalid Aevora code");
    String[] fields=code.split(":");
    String[] octets=fields[1].split("[.]",-1);
    if(octets.length!=4)throw new Failure("Invalid address");

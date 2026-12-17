@@ -102,7 +102,7 @@ class Pairing:
         if self.session or self.sync_busy:
             QMessageBox.information(self,'Local sync','Sign out of server sync before pairing.')
             return
-        d=QDialog(self);d.setObjectName('localSync');d.setWindowTitle('Aegis • Local sync')
+        d=QDialog(self);d.setObjectName('localSync');d.setWindowTitle('Aevora • Local sync')
         layout=QVBoxLayout(d);layout.setContentsMargins(20,18,20,18);layout.setSpacing(10)
         def button(label,fn):
             b=QPushButton(label);b.clicked.connect(fn);layout.addWidget(b)
@@ -123,7 +123,7 @@ class Pairing:
             QTimer.singleShot(0,self.pair_tick)
             if new=='host':QTimer.singleShot(150,self.pair_dialog)
         if role=='host':
-            text('Scan in Aegis on Android using Menu → Local sync.\nKeep this code private. Anyone with it can edit your data.')
+            text('Scan in Aevora on Android using Menu → Local sync.\nKeep this code private. Anyone with it can edit your data.')
             qr=segno.make(code,micro=False,error='m')
             stream=io.BytesIO();qr.save(stream,kind='png',scale=5,border=4)
             pix=QPixmap();pix.loadFromData(stream.getvalue())
@@ -139,7 +139,7 @@ class Pairing:
             text('Desktop at '+code.split(':')[1]+' • checks every 30 seconds')
             button('Sync now',lambda:(d.accept(),QTimer.singleShot(0,self.pair_tick)))
         else:
-            text('Start on your main computer. Choose its home network address.\nKeep Aegis open on both devices. No cloud account required.')
+            text('Start on your main computer. Choose its home network address.\nKeep Aevora open on both devices. No cloud account required.')
             choices=QComboBox();choices.addItems(addresses());layout.addWidget(choices)
             def create():
                 if choices.currentText():set_role('host',nearby.make_code(choices.currentText()))

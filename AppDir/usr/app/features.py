@@ -133,7 +133,7 @@ class Features:
         if not v:return
         url=v.url()
         site=url.host() if url.scheme()=='https' and url.port(443)==443 else ''
-        d=QDialog(self);d.setWindowTitle('Aegis Shield');d.resize(510,465)
+        d=QDialog(self);d.setWindowTitle('Aevora Shield');d.resize(510,465)
         f=QVBoxLayout(d)
         f.addWidget(QLabel(site or 'Privacy dashboard'))
         f.addWidget(QLabel(f'{self.count} requests blocked this session'))
@@ -206,7 +206,7 @@ class Features:
             shutil.copyfile(Path(__file__).with_name('aegis.png'),icon)
             exe='"'+str(app)+'"' if ' ' in str(app) else str(app)
             entry=apps/'aegis.desktop'
-            entry.write_text('[Desktop Entry]\nType=Application\nName=Aegis\nExec='+exe+' %u\nIcon='+str(icon)+'\nTerminal=false\nCategories=Network;WebBrowser;\nMimeType=x-scheme-handler/https;x-scheme-handler/http;\n')
+            entry.write_text('[Desktop Entry]\nType=Application\nName=Aevora\nExec='+exe+' %u\nIcon='+str(icon)+'\nTerminal=false\nCategories=Network;WebBrowser;\nMimeType=x-scheme-handler/https;x-scheme-handler/http;\n')
             def run(*cmd):return subprocess.check_output(cmd,timeout=15,text=True).strip()
             if shutil.which('update-desktop-database'):run('update-desktop-database',str(apps))
             if 'KDE' in os.getenv('XDG_CURRENT_DESKTOP','').upper() and shutil.which('kwriteconfig6'):
@@ -214,6 +214,6 @@ class Features:
             for protocol in ('http','https'):
                 kind='x-scheme-handler/'+protocol
                 run('xdg-mime','default',entry.name,kind)
-                if run('xdg-mime','query','default',kind)!=entry.name:raise ValueError('Select Aegis in System Settings → Default Applications.')
-            QMessageBox.information(self,'Default browser','Aegis is now the default for HTTP and HTTPS links.')
+                if run('xdg-mime','query','default',kind)!=entry.name:raise ValueError('Select Aevora in System Settings → Default Applications.')
+            QMessageBox.information(self,'Default browser','Aevora is now the default for HTTP and HTTPS links.')
         except Exception as ex:QMessageBox.warning(self,'Default browser',str(ex))

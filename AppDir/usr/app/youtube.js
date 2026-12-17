@@ -78,7 +78,7 @@
   function suppress(player,video){
     if(!active){
       const badge=document.createElement('span');
-      badge.textContent='Aegis • Ad muted';
+      badge.textContent='Aevora • Ad muted';
       badge.style.cssText='position:absolute;top:12px;left:12px;pointer-events:none;z-index:40;background:#101d26;color:#67e2c5;padding:7px 12px;border-radius:6px;font:14px sans-serif';
       active={video,badge,rate:video.playbackRate,muted:video.muted,fast:false};
       video.setAttribute('data-aegis-ad','');

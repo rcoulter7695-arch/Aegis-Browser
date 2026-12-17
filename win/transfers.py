@@ -169,7 +169,7 @@ def check_partial(p,folder):
 class Transfers(QDialog):
     def __init__(self,parent):
         super().__init__(parent)
-        self.setWindowTitle('Aegis • Downloads')
+        self.setWindowTitle('Aevora • Downloads')
         self.resize(850,470)
         self.session=None
         self.jobs={}
@@ -197,7 +197,7 @@ class Transfers(QDialog):
         self.tree.setColumnWidth(1,160)
         layout.addWidget(self.tree)
         buttons([(name,lambda a=name:self.action(a)) for name in ('Pause','Resume','Cancel','Open folder')])
-        layout.addWidget(QLabel('Closing this panel keeps transfers running. Quitting Aegis stops them and keeps partial torrent files.'))
+        layout.addWidget(QLabel('Closing this panel keeps transfers running. Quitting Aevora stops them and keeps partial torrent files.'))
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.refresh)
         self.timer.setInterval(500)
@@ -268,7 +268,7 @@ class Transfers(QDialog):
             name=p.ti.name() if p.ti else p.name or 'Magnet download'
             size=(' • %.2f GiB'%(p.ti.total_size()/1024**3)) if p.ti else ' • size unknown'
             if QMessageBox.question(self,'Start torrent?', 'Download via BitTorrent?\n'+name[:150].replace('<','‹')+size+
-                '\n\nPeers can see your network IP. Aegis may upload pieces while downloading. Browser privacy settings do not hide this traffic.\n\nSelect a parent folder next. Files stay on disk.',
+                '\n\nPeers can see your network IP. Aevora may upload pieces while downloading. Browser privacy settings do not hide this traffic.\n\nSelect a parent folder next. Files stay on disk.',
                 QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.Cancel,QMessageBox.StandardButton.Cancel)!=QMessageBox.StandardButton.Yes:return
             picker=FolderPicker(self,p.ti.total_size() if p.ti else 0)
             if picker.exec():self.start(p,picker.folder,name)
@@ -385,7 +385,7 @@ class Transfers(QDialog):
         self.indicator()
     def shutdown(self):
         if not self.timer.isActive():return True
-        if QMessageBox.question(self.parent(),'Quit Aegis?','Stop all downloads? Partial torrent files will remain. To resume a torrent later, keep the original link or .torrent file and use Resume from folder.',QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return False
+        if QMessageBox.question(self.parent(),'Quit Aevora?','Stop all downloads? Partial torrent files will remain. To resume a torrent later, keep the original link or .torrent file and use Resume from folder.',QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return False
         self.timer.stop()
         for kind,h,_,_ in self.jobs.values():
             if kind=='peer':self.session.remove_torrent(h)

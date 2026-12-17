@@ -1,3 +1,7 @@
+# RC10 · Aevora Browser
+
+A New Era of Privacy. Updated app labels, installers, launchers, About screens and update channel. Retained the A logo, profile locations and sync identifiers. Older releases remain under their original filenames and tags.
+
 # RC9 · Desktop and Android
 
 Shared YouTube filtering covers nested player metadata, more eligible skip buttons and promoted cards. Android adds tabs and gesture-opened windows. Desktop retains its existing tabs. The Windows installer is unsigned. This is a test release.
