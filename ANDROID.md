@@ -1,3 +1,7 @@
+# RC13
+
+Android now uses org.aevora.browser. See [RC13](RC13.md) before installing. The older instructions below describe earlier releases.
+
 # RC12 testing
 
 The side-by-side test APK uses org.aevora.rc12test and an independent test certificate. Keep RC11 installed. Release builds require the original signing key. For the test variant use AndroidManifest-test.xml in place of AndroidManifest.xml in a clean build and rename output to Android-Test.apk.

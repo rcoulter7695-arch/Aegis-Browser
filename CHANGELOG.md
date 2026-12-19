@@ -1,3 +1,7 @@
+# RC13
+
+Opt-in saved sites, Android Google sign-in browser chooser, desktop Claude popup handling, additional ad break filtering and Android signing changes.
+
 # RC12 test build
 
 Additional mobile skip buttons, independent skip timing for consecutive ads, fewer player scans, bounded tab preview cache and targeted Google sign-in resources.

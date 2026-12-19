@@ -11,7 +11,7 @@
     if (config && typeof config==='object' && Array.isArray(config.adBreaks) && config.adBreaks.length) {
       try {config.adBreaks=[];changed=true;} catch (_) {}
     }
-    for (const key of ['adPlacements','playerAds','adSlots']) {
+    for (const key of ['adPlacements','playerAds','adSlots','adBreaks']) {
       if (Array.isArray(player[key]) && player[key].length) {
         try { player[key] = []; changed = true; } catch (_) {}
       }
@@ -21,6 +21,7 @@
   function filter(obj) {
     let changed = clean(obj);
     if (obj && typeof obj === 'object') {
+      if (clean(obj.response?.player)) changed=true;
       if (clean(obj.response?.playerResponse)) changed=true;
       if (clean(obj.playerResponse)) changed = true;
       if (Array.isArray(obj.playerResponses)) for (const p of obj.playerResponses) {
@@ -103,7 +104,7 @@
     if(!player)return;
     if(video)suppress(player,video);
 
-    const candidates=player.querySelectorAll('button.ytp-skip-ad-button,button.ytp-ad-skip-button,button.ytp-ad-skip-button-modern,button.ytp-ad-skip-button-slot,button.ytp-ad-skip-button-mobile,button.ytp-skip-ad-button-modern,.ytp-ad-skip-button-container button,.ytp-skip-ad-button-container button,.ytp-skip-ad-button[role="button"],.ytp-ad-skip-button-modern[role="button"],ytm-skip-ad-button-renderer button,ytm-ad-skip-button-renderer button,button.ytp-skip-ad-button-mobile,.ytp-ad-skip-button-slot button,button.ytp-ad-skip-button-v2');
+    const candidates=player.querySelectorAll('button.ytp-skip-ad-button,button.ytp-ad-skip-button,button.ytp-ad-skip-button-modern,button.ytp-ad-skip-button-slot,button.ytp-ad-skip-button-mobile,button.ytp-skip-ad-button-modern,.ytp-ad-skip-button-container button,.ytp-skip-ad-button-container button,.ytp-skip-ad-button[role="button"],.ytp-ad-skip-button-modern[role="button"],ytm-skip-ad-button-renderer button,ytm-ad-skip-button-renderer button,button.ytp-skip-ad-button-mobile,.ytp-ad-skip-button-slot button,button.ytp-ad-skip-button-v2,button.ytp-skip-ad-button-v2,ytm-skip-ad-renderer button,.ytp-ad-skip-button-modern button');
     for (const b of candidates) {
       if (b.closest?.('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"]') || b.disabled || b.getAttribute('aria-disabled')==='true' || !b.getClientRects().length) continue;
       const style=getComputedStyle(b);
@@ -116,7 +117,7 @@
   function start(){
     if (document.createElement && document.documentElement) {
       const style=document.createElement('style');
-      style.textContent='video[data-aegis-ad]{opacity:0!important}ytm-promoted-sparkles-web-renderer,ytm-in-feed-ad-layout-renderer,ytm-display-ad-renderer,ytd-promoted-sparkles-text-search-renderer,ytm-promoted-video-renderer,ytd-ad-slot-renderer,ytm-promoted-sparkles-text-search-renderer,ytd-action-companion-ad-renderer,ytm-companion-ad-renderer,ytd-promoted-sparkles-text-search-renderer,ytd-companion-slot-renderer,ytd-ad-slot-renderer,ytm-ad-slot-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,ytd-in-feed-ad-layout-renderer,ytd-promoted-video-renderer,ytm-promoted-video-renderer,ytd-banner-promo-renderer,#masthead-ad,.ytp-ad-overlay-container{display:none!important}';
+      style.textContent='video[data-aegis-ad]{opacity:0!important}ytm-promoted-sparkles-web-renderer,ytm-in-feed-ad-layout-renderer,ytm-display-ad-renderer,ytd-promoted-sparkles-text-search-renderer,ytm-promoted-video-renderer,ytd-ad-slot-renderer,ytm-promoted-sparkles-text-search-renderer,ytd-action-companion-ad-renderer,ytm-companion-ad-renderer,ytd-statement-banner-renderer[is-ad],ytm-promoted-sparkles-text-search-renderer,ytd-in-feed-ad-layout-renderer,ytm-ad-slot-renderer,ytd-promoted-sparkles-text-search-renderer,ytd-companion-slot-renderer,ytd-ad-slot-renderer,ytm-ad-slot-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,ytd-in-feed-ad-layout-renderer,ytd-promoted-video-renderer,ytm-promoted-video-renderer,ytd-banner-promo-renderer,#masthead-ad,.ytp-ad-overlay-container{display:none!important}';
       document.documentElement.appendChild(style);
     }
     document.addEventListener('playing',skip,true);
