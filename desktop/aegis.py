@@ -76,7 +76,7 @@ def consent_resource(source,url):
         return False
     if google_identity(url):
         return url.path().startswith(('/_/','/signin/','/o/oauth2/','/gsi/')) and not url.path().startswith('/gsi/log')
-    return url.host() in ('www.gstatic.com','ssl.gstatic.com') and url.path().startswith(('/_/','/accounts/','/recaptcha/'))
+    return url.host() in ('www.gstatic.com','ssl.gstatic.com','accounts.gstatic.com') and url.path().startswith(('/_/','/accounts/','/recaptcha/','/signin/'))
 
 def ai_resource(source,url):
     root=ai_site(source)
@@ -744,7 +744,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         logo=QLabel()
         logo.setPixmap(self.windowIcon().pixmap(80,80))
         layout.addWidget(logo,0,Qt.AlignmentFlag.AlignCenter)
-        for text,size,color in [('Aevora Browser',26,'#ffffff'),('A New Era of Privacy',15,'#67e2c5'),('1.0.0 RC11',13,'#67e2c5'),
+        for text,size,color in [('Aevora Browser',26,'#ffffff'),('A New Era of Privacy',15,'#67e2c5'),('1.0.0 RC12',13,'#67e2c5'),
                                 ('Created by Randall Coulter',18,'#ffffff'),('© 2026 Randall Coulter',14,'#b8cdd5')]:
             line=QLabel(text)
             line.setAlignment(Qt.AlignmentFlag.AlignCenter)

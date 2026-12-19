@@ -1,3 +1,7 @@
+# RC12 test build
+
+Additional mobile skip buttons, independent skip timing for consecutive ads, fewer player scans, bounded tab preview cache and targeted Google sign-in resources.
+
 # RC11 test build
 
 New Android navigation, searchable tab cards and sign-in controls. Desktop preserves opener and form submission context for more user-initiated pop-ups.

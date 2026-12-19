@@ -38,8 +38,14 @@ for host,enabled in [('www.youtube.com',True),('m.youtube.com',True),('www.youtu
     js(v,'movie_player.classList.add("ad-showing")')
     QTest.qWait(400)
     assert js(v,'!bad && window.skipped===%s && clip.muted===%s'%(int(enabled),str(enabled).lower())),host
+    js(v,"document.querySelector('.ytp-skip-ad-button-container').remove();movie_player.insertAdjacentHTML('beforeend','<button class=ytp-skip-ad-button-mobile onclick=window.skipped++>Next</button>')")
+    QTest.qWait(200)
+    assert js(v,'!bad && skipped==='+str(2*int(enabled))),host
     js(v,'movie_player.classList.remove("ad-showing")')
     QTest.qWait(350)
     assert js(v,'!clip.muted && !clip.hasAttribute("data-aegis-ad") && clip.playbackRate===1.25')
     print(host,'passed')
 w.close()
+
+from PyQt6.QtCore import QCoreApplication,QEvent
+QCoreApplication.sendPostedEvents(None,QEvent.Type.DeferredDelete)

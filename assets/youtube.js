@@ -64,7 +64,8 @@
     } catch (_) {return response;}
   };
   // Only alter media inside a player explicitly marked as playing an ad.
-  let active=null,last=0,timer=0;
+  let active=null,timer=0;
+  const clicked=new WeakMap();
   function restore(){
     if(!active)return;
     const {video,muted,rate,badge,fast}=active;
@@ -101,19 +102,21 @@
     if(active && (active.video!==video || !player?.contains(active.badge)))restore();
     if(!player)return;
     if(video)suppress(player,video);
-    if(Date.now()-last<1300)return;
-    const candidates=player.querySelectorAll('button.ytp-skip-ad-button,button.ytp-ad-skip-button,button.ytp-ad-skip-button-modern,button.ytp-ad-skip-button-slot,button.ytp-ad-skip-button-mobile,button.ytp-skip-ad-button-modern,.ytp-ad-skip-button-container button,.ytp-skip-ad-button-container button,.ytp-skip-ad-button[role="button"],.ytp-ad-skip-button-modern[role="button"],ytm-skip-ad-button-renderer button');
+
+    const candidates=player.querySelectorAll('button.ytp-skip-ad-button,button.ytp-ad-skip-button,button.ytp-ad-skip-button-modern,button.ytp-ad-skip-button-slot,button.ytp-ad-skip-button-mobile,button.ytp-skip-ad-button-modern,.ytp-ad-skip-button-container button,.ytp-skip-ad-button-container button,.ytp-skip-ad-button[role="button"],.ytp-ad-skip-button-modern[role="button"],ytm-skip-ad-button-renderer button,ytm-ad-skip-button-renderer button,button.ytp-skip-ad-button-mobile,.ytp-ad-skip-button-slot button,button.ytp-ad-skip-button-v2');
     for (const b of candidates) {
       if (b.closest?.('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"]') || b.disabled || b.getAttribute('aria-disabled')==='true' || !b.getClientRects().length) continue;
       const style=getComputedStyle(b);
       if (style.visibility!=='visible' || style.pointerEvents==='none' || style.opacity==='0') continue;
-      last=Date.now();b.click();break;
+      const now=Date.now();
+      if(clicked.has(b) && now-clicked.get(b)<900)break;
+      clicked.set(b,now);b.click();break;
     }
   }
   function start(){
     if (document.createElement && document.documentElement) {
       const style=document.createElement('style');
-      style.textContent='video[data-aegis-ad]{opacity:0!important}ytm-promoted-sparkles-web-renderer,ytm-in-feed-ad-layout-renderer,ytm-display-ad-renderer,ytd-promoted-sparkles-text-search-renderer,ytd-companion-slot-renderer,ytd-ad-slot-renderer,ytm-ad-slot-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,ytd-in-feed-ad-layout-renderer,ytd-promoted-video-renderer,ytm-promoted-video-renderer,ytd-banner-promo-renderer,#masthead-ad,.ytp-ad-overlay-container{display:none!important}';
+      style.textContent='video[data-aegis-ad]{opacity:0!important}ytm-promoted-sparkles-web-renderer,ytm-in-feed-ad-layout-renderer,ytm-display-ad-renderer,ytd-promoted-sparkles-text-search-renderer,ytm-promoted-video-renderer,ytd-ad-slot-renderer,ytm-promoted-sparkles-text-search-renderer,ytd-action-companion-ad-renderer,ytm-companion-ad-renderer,ytd-promoted-sparkles-text-search-renderer,ytd-companion-slot-renderer,ytd-ad-slot-renderer,ytm-ad-slot-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,ytd-in-feed-ad-layout-renderer,ytd-promoted-video-renderer,ytm-promoted-video-renderer,ytd-banner-promo-renderer,#masthead-ad,.ytp-ad-overlay-container{display:none!important}';
       document.documentElement.appendChild(style);
     }
     document.addEventListener('playing',skip,true);
@@ -125,13 +128,16 @@
     document.addEventListener('yt-player-updated',skip);
     skip();
     let pending=false;
-    const observer=new MutationObserver(()=>{
+    const observer=new MutationObserver(records=>{
+      // Ignore unrelated class changes in comments and recommendations.
+      if(!active && records.length && records.every(r=>r.type==='attributes' &&
+          !r.target.closest?.('#movie_player,.html5-video-player')))return;
       if(active && !active.video.closest('.ad-showing,.ad-interrupting'))restore();
       if(pending)return;
       pending=true;
       setTimeout(()=>{pending=false;skip();},30);
     });
-    observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled','aria-disabled','hidden']});
+    observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled','aria-disabled','hidden','inert','aria-hidden']});
   }
   if(document.documentElement)start();else document.addEventListener('DOMContentLoaded',start,{once:true});
 })();
