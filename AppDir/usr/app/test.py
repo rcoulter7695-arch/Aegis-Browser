@@ -155,7 +155,7 @@ def verify_license():
 def verify_about():
     d=app.activeModalWidget()
     labels=[label.text() for label in d.findChildren(QLabel)]
-    assert 'Created by Randall Coulter' in labels and '1.0.0 RC12' in labels
+    assert 'Created by Randall Coulter' in labels and '1.0.0 RC13' in labels
     QTimer.singleShot(50,verify_license)
     next(b for b in d.findChildren(QPushButton) if b.text()=='Copyright and licenses').click()
     d.accept()
@@ -187,7 +187,7 @@ class Sample:
 sample=Sample()
 w.guard.interceptRequest(sample)
 assert sample.header==(b'Sec-GPC', b'1')
-w.new()
+w.new(False)  # No live homepage request racing the local session fixture.
 from PyQt6.QtWidgets import QComboBox
 def save_standard():
     d=app.activeModalWidget()

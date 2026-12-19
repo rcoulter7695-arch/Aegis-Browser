@@ -140,7 +140,7 @@ class Guard(QWebEngineUrlRequestInterceptor):
             if google_identity(url) and url.path().startswith('/gsi/') and not url.path().startswith('/gsi/log'):return False
         if self.ai and consent_resource(source,url):return False
         if (self.ai and ai_site(source) and google_identity(url)
-                and url.path().startswith('/gsi/')):
+                and url.path().startswith('/gsi/') and not url.path().startswith('/gsi/log')):
             return False
         if self.ai and ai_resource(source,url) and not url.path().startswith(('/backend-api/bazaar/','/ces/v1/telemetry/','/sentry')):
             return False
@@ -259,6 +259,15 @@ def load_result(info):
     if domain==QWebEngineLoadingInfo.ErrorDomain.NoErrorDomain:category='Unspecified'
     return f'{category} failure ({code})'
 
+def trusted_origin(url,sites):
+    return url.scheme()=='https' and url.port(443)==443 and not url.userInfo() and url.host() in sites
+
+def trust_policy(sites,rule,denied):
+    def allow(req):
+        return (rule!=2 and req.firstPartyUrl.host() not in denied and req.origin.host() not in denied
+                and trusted_origin(req.firstPartyUrl,sites) and trusted_origin(req.origin,sites))
+    return allow
+
 class Page(QWebEnginePage):
     magnet=pyqtSignal(str)
     def javaScriptConsoleMessage(self,level,message,line,source):
@@ -273,6 +282,7 @@ class Page(QWebEnginePage):
             self.settings().setAttribute(QWebEngineSettings.WebAttribute.ReadingFromCanvasEnabled,
                 bool(self.ai_enabled() and (google_identity(url) or ai_site(url))))
     def acceptNavigationRequest(self,url,kind,main):
+        if main and hasattr(self,"trusted") and not (trusted_origin(url,self.trusted) or blank_page(url)):return False
         if main and url.scheme()=='magnet' and kind==self.NavigationType.NavigationTypeLinkClicked:
             self.magnet.emit(url.toString(QUrl.ComponentFormattingOption.FullyEncoded))
             return False
@@ -330,6 +340,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             if self.prefs.value('privacy')!='Custom':self.prefs.setValue('privacy','Standard Private')
             self.prefs.setValue('memoryDefault080',True)
             self.prefs.sync()
+        self.remembered={}
         self.keep_sites=self.prefs.value('remember',False,type=bool)
         self.profile=QWebEngineProfile('AegisSaved',self) if self.keep_sites else QWebEngineProfile(self)
         if self.keep_sites:
@@ -744,7 +755,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         logo=QLabel()
         logo.setPixmap(self.windowIcon().pixmap(80,80))
         layout.addWidget(logo,0,Qt.AlignmentFlag.AlignCenter)
-        for text,size,color in [('Aevora Browser',26,'#ffffff'),('A New Era of Privacy',15,'#67e2c5'),('1.0.0 RC12',13,'#67e2c5'),
+        for text,size,color in [('Aevora Browser',26,'#ffffff'),('A New Era of Privacy',15,'#67e2c5'),('1.0.0 RC13',13,'#67e2c5'),
                                 ('Created by Randall Coulter',18,'#ffffff'),('© 2026 Randall Coulter',14,'#b8cdd5')]:
             line=QLabel(text)
             line.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -977,6 +988,9 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         logins=QPushButton('Passwords…   Ctrl+Shift+L')
         logins.clicked.connect(lambda:(d.reject(),self.passwords()))
         form.addRow('',logins)
+        saved=QPushButton('Trusted site • remember this site…')
+        saved.clicked.connect(lambda:(d.reject(),self.open_trusted()))
+        form.addRow('',saved)
         privacy=QPushButton('Privacy && cookies…')
         privacy.clicked.connect(self.privacy)
         form.addRow('',privacy)
@@ -1081,6 +1095,8 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             return req.firstPartyUrl.scheme()=='https' and req.firstPartyUrl.host() in sites
         self.cookie_policy=policy
         self.jar.setCookieFilter(policy)
+        for saved in self.remembered.values():
+            saved.cookieStore().setCookieFilter(trust_policy(saved.trusted,rule,denied))
         self.profile.settings().setAttribute(QWebEngineSettings.WebAttribute.LocalStorageEnabled,True)
         attr=QWebEngineSettings.WebAttribute
         for a in (attr.PdfViewerEnabled,attr.PluginsEnabled,attr.FullScreenSupportEnabled):self.profile.settings().setAttribute(a,True)
@@ -1104,6 +1120,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         attr=QWebEngineSettings.WebAttribute
         for key,flag in [('js',attr.JavascriptEnabled),('images',attr.AutoLoadImages)]:
             self.profile.settings().setAttribute(flag,self.prefs.value(key,True,type=bool))
+        for saved in self.remembered.values():self.sync_trusted(saved)
         self.zoom=self.prefs.value('zoom',100,type=int)/100
         for i in range(self.tabs.count()):
             v=self.tabs.widget(i)
@@ -1167,11 +1184,60 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         QTimer.singleShot(2500,display)
         page.runJavaScript("window.opener && !window.opener.closed ? 'opener connected' : 'opener missing'",1,display)
 
-    def new(self,load=None):
+    def sync_trusted(self,profile):
+        for flag in QWebEngineSettings.WebAttribute:
+            profile.settings().setAttribute(flag,self.profile.settings().testAttribute(flag))
+        profile.scripts().clear()
+        if hasattr(self,'video_script'):profile.scripts().insert(self.video_script)
+
+    def open_trusted(self):
+        import hashlib
+        from PyQt6.QtWidgets import QMessageBox
+        v=self.view()
+        if not v:return
+        url=v.url()
+        host=url.host()
+        if not host or not trusted_origin(url,{host}):
+            QMessageBox.information(self,'Trusted site','Visit an HTTPS site first.')
+            return
+        if hasattr(v.page(),'trusted'):
+            if QMessageBox.question(self,'Clear saved cookies','Clear all cookies in this trusted profile? Local website storage remains. Close its tabs after clearing.')==QMessageBox.StandardButton.Yes:
+                v.page().profile().cookieStore().deleteAllCookies()
+            return
+        rule=self.prefs.value('rule',0,type=int)
+        denied=hosts(self.prefs,'denyCookies')
+        if rule==2 or host in denied:
+            QMessageBox.information(self,'Trusted site','Your cookie policy blocks this site.')
+            return
+        sites=frozenset([host])
+        if host in ('claude.ai','www.claude.ai') and self.guard.ai:
+            sites=frozenset(['claude.ai','www.claude.ai','accounts.google.com'])
+        if host in ('www.youtube.com','youtube.com','m.youtube.com'):
+            sites=frozenset(['youtube.com','www.youtube.com','m.youtube.com','accounts.google.com'])
+        if QMessageBox.question(self,'Remember this site?', 'Open a separate starred tab for '+', '.join(sorted(sites))+'? Cookies and website data can stay on disk. Sign in there. Repeat this action from a normal tab to reopen it. Other destinations require a normal tab.')!=QMessageBox.StandardButton.Yes:return
+        if len(self.remembered)>=8 and sites not in self.remembered:
+            QMessageBox.information(self,'Trusted site','Restart Aevora before opening more than eight saved profiles.')
+            return
+        if sites not in self.remembered:
+            name='AevoraTrusted-'+hashlib.sha256(','.join(sorted(sites)).encode()).hexdigest()
+            saved=QWebEngineProfile(name,self)
+            saved.trusted=sites
+            saved.setHttpCacheType(QWebEngineProfile.HttpCacheType.MemoryHttpCache)
+            saved.setPersistentCookiesPolicy(QWebEngineProfile.PersistentCookiesPolicy.AllowPersistentCookies)
+            saved.cookieStore().setCookieFilter(trust_policy(sites,rule,denied))
+            saved.setUrlRequestInterceptor(self.guard)
+            saved.downloadRequested.connect(self.transfers.download)
+            self.sync_trusted(saved)
+            self.remembered[sites]=saved
+        tab=self.new(False,self.remembered[sites])
+        tab.setUrl(QUrl('https://'+host+'/'))
+
+    def new(self,load=None,profile=None):
         v=QWebEngineView()
         import time
         v.used=time.monotonic()
-        p=Page(self.profile,v)
+        p=Page(profile or self.profile,v)
+        if profile is not None:p.trusted=profile.trusted
         p.findTextFinished.connect(lambda result:self.search_result(v,result))
         p.fullScreenRequested.connect(lambda request:self.video_full(v,request))
         v.iconChanged.connect(lambda icon:self.page_icon(v,icon))
@@ -1184,7 +1250,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         v.loadStarted.connect(lambda:self.end_find(False) if v==self.view() else None)
         v.loadStarted.connect(lambda:self.sync() if v==self.view() else None)
         v.urlChanged.connect(lambda url:self.sync() if v==self.view() else None)
-        v.titleChanged.connect(lambda title:self.tabs.setTabText(self.tabs.indexOf(v),title[:26].replace('&','&&')))
+        v.titleChanged.connect(lambda title:self.tabs.setTabText(self.tabs.indexOf(v),(('★ ' if hasattr(p,'trusted') else '')+title[:26]).replace('&','&&')))
         def load_change(info):
             result=load_result(info)
             v.last_load=result
@@ -1200,7 +1266,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             elif popup or result!='Stopped or replaced':
                 self.statusBar().showMessage(result+(' • See Sign-in check' if popup else ''),10000)
         p.loadingChanged.connect(load_change)
-        self.tabs.setCurrentIndex(self.tabs.addTab(v,'New tab' if self.keep_sites else 'Private tab'))
+        self.tabs.setCurrentIndex(self.tabs.addTab(v,'★ Saved site' if profile is not None else 'New tab' if self.keep_sites else 'Private tab'))
         v.setZoomFactor(self.zoom)
         if load is None:load=self.prefs.value('newtab',True,type=bool)
         if load:self.home()
@@ -1220,7 +1286,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             # Preserve user-initiated POST bodies, generated documents and opener.
             import weakref
             parent=weakref.ref(opener)
-            child=self.new(False)
+            child=self.new(False,opener.page().profile() if hasattr(opener.page(),"trusted") else None)
             page=child.page()
             page.vendor_child=True
             self.site_settings(child,QUrl('about:blank'))
@@ -1228,11 +1294,11 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             req.openIn(page)
             child.setFocus()
             return
-        if opener.url().scheme()=='https' and (google_identity(url) or (ai_site(opener.url()) and (url.isEmpty() or blank_page(url)))):
+        if opener.url().scheme()=='https' and (google_identity(url) or (ai_site(opener.url()) and (url.isEmpty() or blank_page(url) or login_page(url) and ai_site(url)==ai_site(opener.url())))):
             # Preserve the original popup, POST body and opener for Google Identity.
             import weakref
             parent=weakref.ref(opener)
-            child=self.new(False)
+            child=self.new(False,opener.page().profile() if hasattr(opener.page(),"trusted") else None)
             page=child.page()
             page.steps=deque(maxlen=5)
             page.opener_ref=parent
@@ -1260,13 +1326,18 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         if url.isEmpty() or blank_page(url) or (url.scheme()=='https' and url.host() and not url.userInfo()):
             import weakref
             parent=weakref.ref(opener)
-            child=self.new(False)
+            child=self.new(False,opener.page().profile() if hasattr(opener.page(),"trusted") else None)
             page=child.page()
             page.opened_window=True
             page.windowCloseRequested.connect(lambda:self.close_signin(child,parent()),Qt.ConnectionType.QueuedConnection)
             req.openIn(page)
             child.setFocus()
     def sync(self):
+        current=self.view()
+        if current is not None and hasattr(current.page(),'trusted'):
+            self.setWindowTitle('Aevora  •  Trusted site  •  Data saved on disk')
+        else:
+            self.setWindowTitle('Aevora  •  Saved session' if self.keep_sites else 'Aevora  •  Private session')
         if getattr(self,'video_view',None) and self.view()!=self.video_view:self.escape()
         self.check_login.setVisible(bool(self.view() and getattr(self.view().page(),'auth_popup',False)))
         self.refresh_status()
@@ -1294,7 +1365,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
             v=self.tabs.widget(i)
             if v is getattr(self,'video_view',None):self.end_video()
             url=v.url()
-            if url.scheme()=='https' and not getattr(v.page(),'auth_popup',False) and not re.search(r'(?i)oauth|signin|login|callback|token=|code=',url.toString()):
+            if url.scheme()=='https' and not hasattr(v.page(),'trusted') and not getattr(v.page(),'auth_popup',False) and not re.search(r'(?i)oauth|signin|login|callback|token=|code=',url.toString()):
                 self.closed.append(url)
             self.tabs.removeTab(i)
             v.deleteLater()
@@ -1305,6 +1376,7 @@ class Window(QMainWindow,BookmarkUI,Pairing,VideoOptions,Features,Navigation):
         self.local_timer.stop()
         self.pair_stop()
         self.tabs.deleteLater()
+        for saved in self.remembered.values():saved.deleteLater()
         self.profile.deleteLater()
         super().closeEvent(event)
 

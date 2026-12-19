@@ -1,3 +1,7 @@
+# RC13
+
+Local fixtures exercise separate desktop profiles, host boundaries, Google popup POST preservation, tabs, YouTube and signed update verification. Live sign-in and native Windows and Android tests pending.
+
 # RC12 testing
 
 Offscreen desktop, tab lifecycle, Android host and tracker fixtures, Node response filtering, consecutive ad buttons, playback restoration and desktop/Android update verifier fixtures passed. Test APK signature verified. Live sign-ins, real ads, resource benchmarks, Android device tests and Windows execution pending.

@@ -2,13 +2,13 @@
 <h1 align="center">Aevora Browser</h1>
 <p align="center"><strong>A New Era of Privacy</strong><br>Private sessions, a compact toolbar and protection you can adjust for each site.</p>
 
-**RC12 for Windows, Linux and Android Test.** The Android test app installs separately and starts with a fresh profile. Keep RC11 installed.
+**RC13 for Windows, Linux and Android.** Android installs separately from RC11 and RC12 Test. Keep your old app. [Trusted sites and sign-in guide](RC13.md)
 
-<p align="center"><strong>Public preview · 1.0.0 RC12</strong></p>
+<p align="center"><strong>Public preview · 1.0.0 RC13</strong></p>
 <p align="center">
-<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc12/Aevora-1.0.0-rc12-Windows-x64.exe"><img src="docs/windows.svg" alt="Download Windows x64"></a>
-<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc12/Aevora-1.0.0-rc12-x86_64.AppImage"><img src="docs/linux.svg" alt="Download Linux x86-64"></a>
-<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc12/Aevora-1.0.0-rc12-Android-Test.apk"><img src="docs/android.svg" alt="Android RC12 separate test app"></a>
+<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc13/Aevora-1.0.0-rc13-Windows-x64.exe"><img src="docs/windows.svg" alt="Download Windows x64"></a>
+<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc13/Aevora-1.0.0-rc13-x86_64.AppImage"><img src="docs/linux.svg" alt="Download Linux x86-64"></a>
+<a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases/download/v1.0.0-rc13/Aevora-1.0.0-rc13-Android.apk"><img src="docs/android.svg" alt="Android RC13 separate test app"></a>
 </p>
 <p align="center"><a href="https://github.com/rcoulter7695-arch/Aevora-Browser/releases">All releases and checksums</a> · <a href="SECURITY.md">Security</a> · <a href="TESTING.md">Testing</a></p>
 
@@ -26,9 +26,9 @@ Pin everyday bookmarks, rearrange shortcuts and keep the rest in the bookmark ma
 
 <img src="docs/quick.png" width="540" alt="Aevora desktop Quick access editor with example bookmarks">
 
-## RC12 testing
+## RC13 testing
 
-Search tabs with a match count, use list view without previews and try improved YouTube skip controls. Android test builds use a separate profile.
+Save selected sites in separate profiles. Use Android’s Google sign-in menu to continue in an external browser. YouTube filtering covers more player responses and skip controls. Some ads may still play.
 
 ## Upgrading from Aegis
 
@@ -43,6 +43,6 @@ Aegis is now Aevora. The new name appears on desktop and Android. Existing users
 - Filter additional third-party tracking requests while retaining site controls.
 - Allow canvas reading on selected Google Docs, Sheets, Slides and Drive pages on desktop. Test results cover local examples.
 
-[RC12 installation](INSTALL.md) · [Build from source](BUILD.md) · [Release signing](RELEASING.md) · [Contribute](CONTRIBUTING.md)
+[RC13 installation](INSTALL.md) · [Build from source](BUILD.md) · [Release signing](RELEASING.md) · [Contribute](CONTRIBUTING.md)
 
 Created by Randall Coulter · © 2026 Randall Coulter

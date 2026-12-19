@@ -186,7 +186,7 @@ public class Main extends Activity {
  void about(){
    new AlertDialog.Builder(this).setIcon(getApplicationInfo().icon)
      .setTitle("Aevora Browser")
-     .setMessage("A New Era of Privacy\nVersion 1.0.0-rc12\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAevora application source is licensed under GNU GPL v3.")
+     .setMessage("A New Era of Privacy\nVersion 1.0.0-rc13\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAevora application source is licensed under GNU GPL v3.")
      .setNegativeButton("Updates",(d,i)->{android.content.SharedPreferences p=getSharedPreferences("release",0);new AlertDialog.Builder(this).setTitle("Browser updates").setMultiChoiceItems(new String[]{"Check GitHub for updates on launch"},new boolean[]{p.getBoolean("auto",true)},(box,j,on)->p.edit().putBoolean("auto",on).apply()).setPositiveButton("Check now",(box,j)->Release.check(this,true)).setNegativeButton("Close",null).show();})
      .setPositiveButton("Close",null)
      .setNeutralButton("Copyright and licenses",(d,i)->licenses()).show();
@@ -465,6 +465,35 @@ public class Main extends Activity {
  }
  BrowserUI ui;
  void showTabs(){if(ready&&!clearing)ui.switcher();}
+ void savedSite(){
+   String site=AiSites.host(web.getUrl());
+   if(site.isEmpty()||privacyChoice("cookieRule")==2){
+     Toast.makeText(this,"An HTTPS site and permission to use cookies are required.",1).show();return;
+   }
+   new AlertDialog.Builder(this).setTitle("Remember "+site+"?")
+   .setMessage("Open this homepage in a separate saved browser. Sign in there. Trusted sites share a profile on disk. Only this host opens in the saved view. Cross-site logins may require another browser.")
+   .setNegativeButton("Cancel",null).setPositiveButton("Open saved site",(d,i)->{
+    startActivity(new android.content.Intent(this,Trusted.class).putExtra("origin","https://"+site+"/")
+      .putExtra("js",store.getBoolean("js",true)).putExtra("images",store.getBoolean("images",true)));
+   }).show();
+ }
+ void googleLogin(){
+   String h=AiSites.host(web.getUrl());
+   String site=h.equals("claude.ai")||h.equals("www.claude.ai")?"https://claude.ai/login":
+     h.isEmpty()||h.equals("accounts.google.com")?"https://accounts.google.com/":"https://"+h+"/";
+   new AlertDialog.Builder(this).setTitle("Sign in with Google")
+    .setMessage("Google may hide sign-in inside Android WebView. Choose a browser, then select Continue with Google on the site. You will stay signed in there, outside Aevora. To stay here, try email sign-in instead.")
+    .setPositiveButton("Open "+AiSites.host(site),(d,i)->handoff(site))
+    .setNeutralButton("Claude login",(d,i)->handoff("https://claude.ai/login"))
+    .setNegativeButton("Cancel",null).show();
+ }
+ void handoff(String site){
+    android.content.Intent open=new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(site));
+    open.addCategory(android.content.Intent.CATEGORY_BROWSABLE);
+    android.content.Intent chooser=android.content.Intent.createChooser(open,"Choose a browser for Google sign-in");
+    chooser.putExtra(android.content.Intent.EXTRA_EXCLUDE_COMPONENTS,new android.content.ComponentName[]{getComponentName()});
+    try{startActivity(chooser);}catch(android.content.ActivityNotFoundException e){Toast.makeText(this,"No other browser found",1).show();}
+ }
  void externalSite(){
    String host=hostOf(web.getUrl());
    if(host.equals("accounts.google.com")||host.isEmpty()){
@@ -853,7 +882,8 @@ public class Main extends Activity {
    root.addView(bottom);bottom.setGravity(Gravity.CENTER_VERTICAL);
    count=new TextView(this);
    ui.bottom(bottom,v->new AlertDialog.Builder(this).setTitle("Aevora")
-     .setItems(new String[]{"New tab","Tabs","Bookmarks","Settings","Privacy and site data","About Aevora","Local sync","Server account and sync","Open in NewPipe","Passwords","Find on page","Saved Shield rules","Quick access","Save bookmark","Forward","Back","Open site in another browser"},(dlg,index)->{
+     .setItems(new String[]{"Sign in with Google…","Trusted site • remember login","New tab","Tabs","Bookmarks","Settings","Privacy and site data","About Aevora","Local sync","Server account and sync","Open in NewPipe","Passwords","Find on page","Saved Shield rules","Quick access","Save bookmark","Forward","Back","Open site in another browser"},(dlg,index)->{
+       if(index==0){googleLogin();return;}if(index==1){savedSite();return;}index-=2;
        if(index==13){saveLink(web.getUrl(),web.getTitle());return;}
        if(index==14){if(web.canGoForward())web.goForward();return;}
        if(index==15){onBackPressed();return;}
