@@ -20,8 +20,8 @@ final class AiSites {
    String path=URI.create(url).getPath();
    if(path==null)return false;
    if(source.equals("github.com")&&h.equals("github.githubassets.com"))return path.startsWith("/assets/");
-   if(source.equals("accounts.google.com")&&(h.equals("www.gstatic.com")||h.equals("ssl.gstatic.com")))
-     return path.startsWith("/_/")||path.startsWith("/accounts/")||path.startsWith("/recaptcha/");
+   if(source.equals("accounts.google.com")&&(h.equals("www.gstatic.com")||h.equals("ssl.gstatic.com")||h.equals("accounts.gstatic.com")))
+     return path.startsWith("/_/")||path.startsWith("/accounts/")||path.startsWith("/recaptcha/")||path.startsWith("/signin/");
    return (source.equals("claude.ai")||source.equals("www.claude.ai")||source.equals("github.com")) &&
      h.equals("accounts.google.com")&&path.startsWith("/gsi/")&&!path.startsWith("/gsi/log");
  }

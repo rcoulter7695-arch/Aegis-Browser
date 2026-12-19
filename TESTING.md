@@ -1,3 +1,7 @@
+# RC12 testing
+
+Offscreen desktop, tab lifecycle, Android host and tracker fixtures, Node response filtering, consecutive ad buttons, playback restoration and desktop/Android update verifier fixtures passed. Test APK signature verified. Live sign-ins, real ads, resource benchmarks, Android device tests and Windows execution pending.
+
 # RC11 local checks
 
 Linux self-test and 20 offscreen suites passed. github_test.py uses local fixtures to verify window.opener messaging and captures a POST before blocking the network request. Windows archive and packaged script checks passed. APK certificate matches RC10. Android tab lifecycle and sign-in origin tests used local fixtures. Live accounts, Android rendering and native Windows testing remain pending.

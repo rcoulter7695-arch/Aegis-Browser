@@ -186,7 +186,7 @@ public class Main extends Activity {
  void about(){
    new AlertDialog.Builder(this).setIcon(getApplicationInfo().icon)
      .setTitle("Aevora Browser")
-     .setMessage("A New Era of Privacy\nVersion 1.0.0-rc11\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAevora application source is licensed under GNU GPL v3.")
+     .setMessage("A New Era of Privacy\nVersion 1.0.0-rc12\n\nCreated by Randall Coulter\n© 2026 Randall Coulter\n\nPowered by Android System WebView. Uses domain filters derived from EasyList and EasyPrivacy.\n\nAevora application source is licensed under GNU GPL v3.")
      .setNegativeButton("Updates",(d,i)->{android.content.SharedPreferences p=getSharedPreferences("release",0);new AlertDialog.Builder(this).setTitle("Browser updates").setMultiChoiceItems(new String[]{"Check GitHub for updates on launch"},new boolean[]{p.getBoolean("auto",true)},(box,j,on)->p.edit().putBoolean("auto",on).apply()).setPositiveButton("Check now",(box,j)->Release.check(this,true)).setNegativeButton("Close",null).show();})
      .setPositiveButton("Close",null)
      .setNeutralButton("Copyright and licenses",(d,i)->licenses()).show();

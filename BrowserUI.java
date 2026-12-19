@@ -95,11 +95,13 @@ final class BrowserUI {
    t.setSingleLine();t.setEllipsize(TextUtils.TruncateAt.END);t.setGravity(Gravity.CENTER_VERTICAL);return t;
  }
  // Keep only small in-memory previews, and omit common sign-in and account screens.
- final Map<WebView,Bitmap> previews=new WeakHashMap<>();
+ final Map<WebView,Bitmap> previews=new LinkedHashMap<WebView,Bitmap>(16,0.75f,true){
+   protected boolean removeEldestEntry(Map.Entry<WebView,Bitmap> entry){return size()>12;}
+ };
  void capture(WebView w){
    previews.remove(w);
    String url=w.getUrl();
-   if(!a.store.getBoolean("tabPreview",true)||url==null||w.getWidth()<2||w.getHeight()<2||
+   if(!a.store.getBoolean("gridTabs",true)||!a.store.getBoolean("tabPreview",true)||url==null||w.getWidth()<2||w.getHeight()<2||
       url.toLowerCase(Locale.ROOT).matches(".*(login|sign.in|signin|accounts|oauth|password|checkout|banking|auth/).*"))return;
    try{
      Bitmap bmp=Bitmap.createBitmap(270,320,Bitmap.Config.RGB_565);
@@ -159,12 +161,13 @@ final class BrowserUI {
        }
      }
      if(grid&&n%2==1)row.addView(new Space(a),new LinearLayout.LayoutParams(0,1,1));
+     if(!term.isEmpty())title.setText("Tabs  ·  "+n+" / "+a.tabs.size());
      if(n==0)rows.addView(text("No matching tabs",16,MUTED),-1,d(64));
     }
    }
    Cards cards=new Cards();
    for(String type:new String[]{"grid","list"}){
-     Button choice=icon(type,type+" view",v->{cards.grid=type.equals("grid");a.store.edit().putBoolean("gridTabs",cards.grid).apply();cards.run();});
+     Button choice=icon(type,type+" view",v->{cards.grid=type.equals("grid");if(!cards.grid)previews.clear();a.store.edit().putBoolean("gridTabs",cards.grid).apply();cards.run();});
      head.addView(choice,d(48),d(48));
    }
    head.addView(icon("close","Return to page",v->dialog.dismiss()),d(48),d(48));

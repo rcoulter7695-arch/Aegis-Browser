@@ -1,3 +1,7 @@
+# RC12 testing
+
+The side-by-side test APK uses org.aevora.rc12test and an independent test certificate. Keep RC11 installed. Release builds require the original signing key. For the test variant use AndroidManifest-test.xml in place of AndroidManifest.xml in a clean build and rename output to Android-Test.apk.
+
 # RC11 testing
 
 Android has a compact toolbar and searchable tab grid. Hold Bookmarks to save, hold the tab counter to add a tab, and use the menu for navigation. Disable tab previews in Settings if desired. They are held in memory and can include sensitive content. Sign-in storage for GitHub, Google and Claude is opt-in. Android WebView site data may reach disk before a later strict-mode launch clears it. If Google refuses WebView, open the original site in another browser from the menu and continue there. No login session transfers back.
